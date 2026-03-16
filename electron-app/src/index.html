@@ -508,7 +508,7 @@ input, button, select, .sug-item, .search-card, .tab-btn, .compare-tag, .filter-
 .rating-chip.grade-bb { background: #fff3e0; color: #bf360c; border-color: #ffcc80; }
 .rating-chip.grade-b { background: #fbe9e7; color: #b71c1c; border-color: #ef9a9a; }
 .rating-chip.grade-ccc { background: #ffebee; color: #b71c1c; border-color: #ef9a9a; }
-.rating-chip.grade-nr { background: var(--card); color: var(--text-muted); border-color: var(--border); }
+.rating-chip.grade-nr { background: var(--surface); color: var(--text-muted); border-color: var(--border); }
 [data-theme="dark"] .rating-chip.grade-aaa { background: rgba(27,94,32,0.2); color: #81c784; border-color: rgba(165,214,167,0.3); }
 [data-theme="dark"] .rating-chip.grade-aa { background: rgba(0,77,64,0.2); color: #80cbc4; border-color: rgba(128,203,196,0.3); }
 [data-theme="dark"] .rating-chip.grade-a { background: rgba(13,71,161,0.2); color: #90caf9; border-color: rgba(144,202,249,0.3); }
@@ -516,7 +516,7 @@ input, button, select, .sug-item, .search-card, .tab-btn, .compare-tag, .filter-
 [data-theme="dark"] .rating-chip.grade-bb { background: rgba(191,54,12,0.15); color: #ff8a65; border-color: rgba(255,204,128,0.3); }
 [data-theme="dark"] .rating-chip.grade-b { background: rgba(183,28,28,0.15); color: #ef9a9a; border-color: rgba(239,154,154,0.3); }
 [data-theme="dark"] .rating-chip.grade-ccc { background: rgba(183,28,28,0.2); color: #ef9a9a; border-color: rgba(239,154,154,0.3); }
-[data-theme="dark"] .rating-chip.grade-nr { background: var(--card); color: var(--text-muted); }
+[data-theme="dark"] .rating-chip.grade-nr { background: var(--surface); color: var(--text-muted); }
 
 /* Macro grid for fund manager data */
 .macro-grid {
@@ -1503,7 +1503,7 @@ function renderCurrencyChart(name, points) {
   const wrap = canvas.closest('.panel');
 
   if (!points.length || DATA[name]?.currency === 'USD') {
-    if (wrap) wrap.style.display = DATA[name]?.currency === 'USD' ? 'none' : 'block';
+    if (wrap) wrap.style.display = 'none';
     if (currencyChart) { currencyChart.destroy(); currencyChart = null; }
     return;
   }
@@ -1726,7 +1726,7 @@ function renderCompare() {
   }
 
   bar.innerHTML = compareList.map(c =>
-    `<span class="compare-tag">${DATA[c]?.flag||''} ${c} <span class="tag-remove" data-name="${c}">+</span></span>`
+    `<span class="compare-tag">${DATA[c]?.flag||''} ${c} <span class="tag-remove" data-name="${c}">✕</span></span>`
   ).join('') + (compareList.length < 3 ? '<span class="compare-hint">+ weiteres Land</span>' : '');
 
   bar.querySelectorAll('.tag-remove').forEach(el => {
