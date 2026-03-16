@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DebtScope</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-alt: #EDEDEB;
+  --text: #1A1A1A;
+  --text-muted: #6B6B6B;
+  --text-hint: #9A9A9A;
+  --accent: #2871ED;
+  --accent-light: #EBF2FF;
+  --border: rgba(0,0,0,0.08);
+  --green-bg: #E8F8ED; --green-text: #0A7B2C;
+  --teal-bg: #E1F5EE; --teal: #0F6E56;
+  --amber-bg: #FFF7E6; --amber-text: #854F0B;
+  --coral-bg: #FFF0EB; --coral-text: #993C1D;
+  --red-bg: #FFF0F0; --red-text: #9B2C2C;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.06);
+}
+
+[data-theme="dark"] {
+  --bg: #141414;
+  --surface: #1E1E1E;
+  --surface-alt: #2A2A2A;
+  --text: #E8E8E8;
+  --text-muted: #999;
+  --text-hint: #666;
+  --border: rgba(255,255,255,0.08);
+  --accent-light: #1A2A44;
+  --green-bg: #0A2A14; --green-text: #4ADE80;
+  --teal-bg: #0A2820; --teal: #5DCAA5;
+  --amber-bg: #2A1F0A; --amber-text: #FBBF24;
+  --coral-bg: #2A150A; --coral-text: #F0997B;
+  --red-bg: #2A0A0A; --red-text: #F09595;
+  --shadow: 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-app-region: drag;
+  transition: background 0.3s, color 0.3s;
+}
+input, button, select, .sug-item, .search-card, .tab-btn, .compare-tag, .filter-chip, .fav-item, .ranking-row, .toggle-wrap { -webkit-app-region: no-drag; }
+
+.drag-bar {
+  height: 38px;
+  width: 100%;
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 1rem;
+}
+
+/* Theme toggle */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  -webkit-app-region: no-drag;
+}
+.toggle-track {
+  width: 36px; height: 20px;
+  background: var(--surface-alt);
+  border-radius: 99px;
+  position: relative;
+  border: 1px solid var(--border);
+  transition: background 0.3s;
+}
+.toggle-thumb {
+  width: 16px; height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: absolute;
+  top: 1px; left: 1px;
+  transition: transform 0.3s;
+}
+[data-theme="dark"] .toggle-thumb { transform: translateX(16px); }
+
+.app-header {
+  padding: 0 2rem 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.app-header-left h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.3rem;
+}
+.app-header-left p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  -webkit-app-region: no-drag;
+}
+
+.btn-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  font-size: 0.85rem;
+}
+.btn-icon:hover { background: var(--surface-alt); color: var(--text); }
+.btn-icon.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Currency selector */
+.currency-select {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+/* Status indicator */
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 0.35rem;
+}
+.status-dot.live { background: #0CB43F; animation: pulse 2s infinite; }
+.status-dot.offline { background: var(--text-hint); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+  -webkit-app-region: no-drag;
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+.tab-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+
+/* Search */
+.search-card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow), 0 0 0 1px var(--border);
+  padding: 0;
+  margin-bottom: 1.5rem;
+  position: relative;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.search-card:focus-within {
+  box-shadow: 0 4px 24px rgba(40,113,237,0.10), 0 0 0 2px rgba(40,113,237,0.25);
+  transform: translateY(-1px);
+}
+.search-input-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+.search-icon {
+  position: absolute;
+  left: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-hint);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.search-card:focus-within .search-icon { color: var(--accent); }
+
+.search-input {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  padding: 1.05rem 5rem 1.05rem 3.2rem;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s;
+}
+.search-input::placeholder {
+  color: var(--text-hint);
+  font-weight: 400;
+}
+
+/* Keyboard shortcut badge */
+.search-kbd {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+.search-card:focus-within .search-kbd { opacity: 0; }
+.kbd {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.15rem 0.4rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-hint);
+  line-height: 1;
+}
+
+/* Suggestions dropdown */
+.sug-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.sug-dropdown::-webkit-scrollbar { width: 6px; }
+.sug-dropdown::-webkit-scrollbar-track { background: transparent; }
+.sug-dropdown::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.sug-item {
+  padding: 0.7rem 1.25rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-left: 3px solid transparent;
+}
+.sug-item:hover {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+}
+.sug-item.active {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+}
+.sug-item:last-child { border-radius: 0 0 14px 14px; }
+.sug-item .sug-flag { font-size: 1.15rem; }
+.sug-item .sug-name { font-weight: 500; }
+.sug-item .sug-region {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-hint);
+  background: var(--surface-alt);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+.sug-item .sug-fav {
+  font-size: 0.7rem;
+  color: var(--amber-text);
+  margin-left: 0.25rem;
+}
+
+/* Favorites bar */
+.fav-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.fav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.fav-item:hover { border-color: var(--accent); }
+.fav-item .fav-remove {
+  font-size: 0.65rem;
+  color: var(--text-hint);
+  cursor: pointer;
+  margin-left: 0.2rem;
+}
+
+/* Compare tags */
+.compare-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  align-items: center;
+  min-height: 32px;
+}
+.compare-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.compare-tag .tag-remove {
+  cursor: pointer;
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+.compare-tag .tag-remove:hover { opacity: 1; }
+.compare-hint {
+  font-size: 0.78rem;
+  color: var(--text-hint);
+}
+
+#no-data {
+  display: none;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Result section */
+#result-section {
+  display: none;
+  animation: fadeUp 0.35s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.country-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.country-flag { font-size: 2rem; }
+.country-name { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+.country-region {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+}
+.header-spacer { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-sm:hover { background: var(--surface-alt); color: var(--text); }
+.btn-sm.fav-active { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-text); }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 640px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+.metric-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.metric-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+.metric-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.metric-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.panel-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 1rem;
+}
+
+.gauge-row { display: flex; align-items: center; gap: 1rem; }
+.gauge-track { flex: 1; height: 10px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+.gauge-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); }
+.gauge-value { font-family: 'DM Mono', monospace; font-size: 0.95rem; font-weight: 500; min-width: 80px; text-align: right; }
+.badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; }
+.rating-row { margin-top: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+.rating-tip { font-size: 0.78rem; color: var(--text-muted); }
+
+/* Rating chips in header */
+.rating-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.5px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.rating-chip::before { content: 'S&P '; font-weight: 400; opacity: 0.6; font-size: 0.65rem; }
+.rating-chip.moodys::before { content: "Moody's "; }
+.rating-chip.grade-aaa { background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7; }
+.rating-chip.grade-aa { background: #e0f2f1; color: #004d40; border-color: #80cbc4; }
+.rating-chip.grade-a { background: #e3f2fd; color: #0d47a1; border-color: #90caf9; }
+.rating-chip.grade-bbb { background: #fff8e1; color: #e65100; border-color: #ffe082; }
+.rating-chip.grade-bb { background: #fff3e0; color: #bf360c; border-color: #ffcc80; }
+.rating-chip.grade-b { background: #fbe9e7; color: #b71c1c; border-color: #ef9a9a; }
+.rating-chip.grade-ccc { background: #ffebee; color: #b71c1c; border-color: #ef9a9a; }
+.rating-chip.grade-nr { background: var(--card); color: var(--text-muted); border-color: var(--border); }
+[data-theme="dark"] .rating-chip.grade-aaa { background: rgba(27,94,32,0.2); color: #81c784; border-color: rgba(165,214,167,0.3); }
+[data-theme="dark"] .rating-chip.grade-aa { background: rgba(0,77,64,0.2); color: #80cbc4; border-color: rgba(128,203,196,0.3); }
+[data-theme="dark"] .rating-chip.grade-a { background: rgba(13,71,161,0.2); color: #90caf9; border-color: rgba(144,202,249,0.3); }
+[data-theme="dark"] .rating-chip.grade-bbb { background: rgba(230,81,0,0.15); color: #ffb74d; border-color: rgba(255,224,130,0.3); }
+[data-theme="dark"] .rating-chip.grade-bb { background: rgba(191,54,12,0.15); color: #ff8a65; border-color: rgba(255,204,128,0.3); }
+[data-theme="dark"] .rating-chip.grade-b { background: rgba(183,28,28,0.15); color: #ef9a9a; border-color: rgba(239,154,154,0.3); }
+[data-theme="dark"] .rating-chip.grade-ccc { background: rgba(183,28,28,0.2); color: #ef9a9a; border-color: rgba(239,154,154,0.3); }
+[data-theme="dark"] .rating-chip.grade-nr { background: var(--card); color: var(--text-muted); }
+
+/* Macro grid for fund manager data */
+.macro-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+@media (max-width: 700px) { .macro-grid { grid-template-columns: repeat(2, 1fr); } }
+.macro-tile {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+}
+.macro-tile .mt-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.macro-tile .mt-value { font-size: 1.15rem; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--text); }
+.macro-tile .mt-date { font-size: 0.6rem; color: var(--text-muted); opacity: 0.6; margin-top: 2px; }
+.macro-tile .mt-sub { font-size: 0.68rem; margin-top: 1px; }
+.macro-tile.positive .mt-value { color: var(--green-text); }
+.macro-tile.negative .mt-value { color: var(--red-text); }
+.macro-tile.neutral .mt-value { color: var(--amber-text); }
+
+.data-dates {
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+  font-size: 0.62rem; color: var(--text-muted); opacity: 0.7;
+  display: flex; flex-wrap: wrap; gap: 4px 12px;
+}
+
+/* Commodity bar & dependency */
+.commodity-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.commodity-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 8px; font-size: 0.78rem;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.commodity-chip strong { font-family: 'DM Mono', monospace; }
+.commodity-icon { font-size: 0.9rem; }
+.commodity-updated { font-size: 0.6rem; color: var(--text-muted); opacity: 0.5; margin-left: auto; align-self: center; }
+
+.dep-grid { display: flex; flex-direction: column; gap: 6px; }
+.dep-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.dep-commodity { font-size: 0.82rem; font-weight: 600; min-width: 70px; }
+.dep-price { font-size: 0.75rem; font-family: 'DM Mono', monospace; color: var(--text-muted); min-width: 90px; }
+.dep-badge {
+  margin-left: auto; padding: 3px 10px; border-radius: 6px;
+  font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+}
+.dep-pos { background: #e8f5e9; color: #1b5e20; }
+.dep-pos-light { background: #f1f8e9; color: #33691e; }
+.dep-neutral { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+.dep-neg-light { background: #fff3e0; color: #e65100; }
+.dep-neg { background: #ffebee; color: #b71c1c; }
+[data-theme="dark"] .dep-pos { background: rgba(27,94,32,0.2); color: #81c784; }
+[data-theme="dark"] .dep-pos-light { background: rgba(51,105,30,0.15); color: #aed581; }
+[data-theme="dark"] .dep-neg-light { background: rgba(230,81,0,0.15); color: #ffb74d; }
+[data-theme="dark"] .dep-neg { background: rgba(183,28,28,0.15); color: #ef9a9a; }
+
+/* Stock index panel */
+.stock-info {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.stock-name { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.stock-ticker { font-size: 0.75rem; font-family: 'DM Mono', monospace; color: var(--text-muted); padding: 2px 8px; background: var(--bg); border-radius: 4px; border: 1px solid var(--border); }
+.stock-note { font-size: 0.68rem; color: var(--text-muted); opacity: 0.6; }
+
+.chart-wrap { position: relative; width: 100%; height: 280px; }
+.chart-wrap-tall { height: 340px; }
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-key { color: var(--text-muted); }
+.info-val { font-weight: 600; }
+
+/* Compare view */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.compare-col {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.compare-col-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.compare-col-flag { font-size: 1.5rem; }
+.compare-col-name { font-size: 1rem; font-weight: 700; }
+.compare-stat { padding: 0.4rem 0; font-size: 0.85rem; display: flex; justify-content: space-between; }
+.compare-stat-label { color: var(--text-muted); }
+.compare-stat-val { font-weight: 600; }
+
+/* Ranking table */
+.ranking-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.filter-chip {
+  padding: 0.35rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.filter-chip:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+.ranking-table { width: 100%; }
+.ranking-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 95px 95px 80px 80px 80px;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.82rem;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.ranking-row:hover { background: var(--surface-alt); }
+.ranking-row.header {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border-bottom: 2px solid var(--border);
+}
+.ranking-row.header:hover { background: transparent; }
+.ranking-row.header span { display: flex; align-items: center; gap: 0.25rem; }
+.rank-num { color: var(--text-hint); font-family: 'DM Mono', monospace; font-size: 0.75rem; }
+.rank-name { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+.rank-right { text-align: right; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+.sort-arrow { font-size: 0.65rem; }
+
+@media (max-width: 640px) {
+  .ranking-row { grid-template-columns: 30px 1fr 80px 80px; }
+  .ranking-row > :nth-child(5), .ranking-row > :nth-child(6), .ranking-row > :nth-child(7) { display: none; }
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #2871ED, #1a5cd4);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(40,113,237,0.3);
+  -webkit-app-region: no-drag;
+}
+.btn-export:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(40,113,237,0.4); }
+.btn-export:active { transform: translateY(0); }
+.btn-export:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-export svg { flex-shrink: 0; }
+
+.export-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.footer {
+  text-align: center;
+  padding: 1.5rem 2rem;
+  font-size: 0.72rem;
+  color: var(--text-hint);
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.footer-src { opacity: 0.5; margin-left: 8px; border-left: 1px solid var(--border); padding-left: 8px; }
+</style>
+</head>
+<body>
+
+<div class="drag-bar">
+  <div class="toggle-wrap" id="themeToggle" title="Dark/Light Mode umschalten">
+    <span>☀️</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+    <span>🌙</span>
+  </div>
+</div>
+
+<header class="app-header">
+  <div class="app-header-left">
+    <h1><span id="appLogo" style="display:inline-flex;align-items:center;gap:0.5rem;"><svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="44" stroke="var(--accent)" stroke-width="5"/><circle cx="50" cy="50" r="28" stroke="var(--accent)" stroke-width="4" stroke-dasharray="6 4"/><circle cx="50" cy="50" r="12" fill="var(--accent)"/><line x1="50" y1="2" x2="50" y2="18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><line x1="50" y2="2" x2="50" y1="18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" transform="rotate(180 50 50)"/><line x1="2" y1="50" x2="18" y2="50" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><line x1="82" y1="50" x2="98" y2="50" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>DebtScope</span></h1>
+    <p>Schulden, BIP & Wirtschaftsdaten weltweit im Blick</p>
+  </div>
+  <div class="header-actions">
+    <select class="currency-select" id="currencySelect" title="Währung wählen">
+      <option value="USD">USD $</option>
+      <option value="EUR">EUR €</option>
+      <option value="GBP">GBP £</option>
+      <option value="CHF">CHF</option>
+      <option value="JPY">JPY ¥</option>
+    </select>
+    <button class="btn-icon" id="refreshBtn" title="Daten aktualisieren">↻</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Tab Navigation -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="search">🔍 Suche</button>
+    <button class="tab-btn" data-tab="compare">⚖️ Vergleich</button>
+    <button class="tab-btn" data-tab="ranking">📊 Ranking</button>
+  </div>
+
+  <!-- TAB: Search -->
+  <div class="tab-content active" id="tab-search">
+    <!-- Favorites -->
+    <div class="fav-bar" id="favBar"></div>
+
+    <div class="search-card">
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search" class="search-input" placeholder="Land suchen..." autocomplete="off" />
+        <div class="search-kbd"><span class="kbd">⌘</span><span class="kbd">K</span></div>
+      </div>
+      <div id="suggestions" class="sug-dropdown"></div>
+    </div>
+
+    <div id="no-data">Kein Land gefunden. Versuche einen anderen Namen.</div>
+
+    <div id="result-section">
+      <div class="country-header">
+        <span class="country-flag" id="flag"></span>
+        <span class="country-name" id="cname"></span>
+        <span class="country-region" id="cregion"></span>
+        <div class="header-spacer">
+          <span class="rating-chip" id="spRating" title="S&amp;P Rating"></span>
+          <span class="rating-chip moodys" id="moodysRating" title="Moody's Rating"></span>
+          <button class="btn-sm" id="addCompareBtn" title="Zum Vergleich hinzufügen">+ Vergleich</button>
+          <button class="btn-sm" id="favBtn" title="Zu Favoriten">★ Favorit</button>
+        </div>
+      </div>
+
+      <div class="metrics" id="metrics"></div>
+
+      <div class="panel">
+        <div class="panel-title">Schuldenquote (% des BIP)</div>
+        <div class="gauge-row">
+          <div class="gauge-track"><div class="gauge-fill" id="debt-fill"></div></div>
+          <span class="gauge-value" id="debt-val"></span>
+        </div>
+        <div class="rating-row">
+          <span class="badge" id="debt-badge"></span>
+          <span class="rating-tip" id="debt-context"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">BIP-Wachstum (real)</div>
+        <div class="gauge-row">
+          <div class="gauge-track"><div class="gauge-fill" id="growth-fill"></div></div>
+          <span class="gauge-value" id="growth-val"></span>
+        </div>
+        <div class="rating-row">
+          <span class="badge" id="growth-badge"></span>
+          <span class="rating-tip" id="growth-context"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Inflation (Verbraucherpreise)</div>
+        <div class="gauge-row">
+          <div class="gauge-track"><div class="gauge-fill" id="inflation-fill"></div></div>
+          <span class="gauge-value" id="inflation-val"></span>
+        </div>
+        <div class="rating-row">
+          <span class="badge" id="inflation-badge"></span>
+          <span class="rating-tip" id="inflation-context"></span>
+        </div>
+      </div>
+
+      <!-- Fund Manager Overview -->
+      <div class="panel">
+        <div class="panel-title">Makro-Ueberblick (Fondsmanager-Sicht)</div>
+        <div class="macro-grid" id="macroGrid"></div>
+        <div class="data-dates" id="dataDates"></div>
+      </div>
+
+      <!-- Commodity Exposure -->
+      <div class="panel">
+        <div class="panel-title">Rohstoff-Abhaengigkeit</div>
+        <div class="commodity-bar" id="commodityBar"></div>
+        <div class="dep-grid" id="commodityImpact"></div>
+      </div>
+
+      <!-- Stock Index -->
+      <div class="panel" id="stockIndexPanel">
+        <div class="panel-title" id="stockIndexTitle">Leitindex</div>
+        <div class="stock-info" id="stockInfo"></div>
+      </div>
+
+      <!-- Currency Trend -->
+      <div class="panel" id="currencyHistPanel" style="display:none">
+        <div class="panel-title">USD/— — 12 Monate</div>
+        <div class="chart-wrap"><canvas id="currencyHistChart"></canvas></div>
+      </div>
+
+      <!-- Historical chart -->
+      <div class="panel">
+        <div class="panel-title">BIP-Wachstum — Historisch (letzte 10 Jahre)</div>
+        <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">BIP pro Kopf — Vergleich</div>
+        <div class="chart-wrap"><canvas id="compareChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Eckdaten</div>
+        <div id="details"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Compare -->
+  <div class="tab-content" id="tab-compare">
+    <div class="search-card">
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="compareSearch" class="search-input" placeholder="Land zum Vergleich hinzufügen..." autocomplete="off" />
+      </div>
+      <div id="compareSuggestions" class="sug-dropdown"></div>
+    </div>
+    <div class="compare-bar" id="compareBar">
+      <span class="compare-hint">Wähle 2–3 Länder zum Vergleichen</span>
+    </div>
+    <div id="compareContent"></div>
+  </div>
+
+  <!-- TAB: Ranking -->
+  <div class="tab-content" id="tab-ranking">
+    <div class="ranking-controls" id="regionFilters"></div>
+    <div class="panel" style="padding: 0.5rem;">
+      <div class="ranking-table" id="rankingTable"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span class="status-dot" id="statusDot"></span>
+  <span id="statusText"></span>
+  <span class="footer-src">Quellen: Weltbank API, open.er-api.com | Ratings, Leitzins, Anleihen: statisch</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+// ═══════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════
+const STATIC_DATA = {
+// Europa
+"Deutschland":{iso:"DEU",gdp:4300,gdpPC:51850,debt:58.2,growth:0.3,inflation:1.9,pop:84.5,currency:"EUR",region:"Europa",flag:"🇩🇪",sp:"AAA",moodys:"Aaa",unemployment:3.4,budgetBal:-1.7,currentAcc:6.2,cbRate:2.15,bondYield10Y:2.45},
+"Österreich":{iso:"AUT",gdp:556,gdpPC:62540,debt:68.4,growth:0.8,inflation:1.8,pop:9.1,currency:"EUR",region:"Europa",flag:"🇦🇹",sp:"AA",moodys:"Aa1",unemployment:4.2,budgetBal:1.8,currentAcc:-1.2,cbRate:2.15,bondYield10Y:2.72},
+"Schweiz":{iso:"CHE",gdp:925,gdpPC:107200,debt:29.1,growth:0.5,inflation:0.6,pop:8.7,currency:"CHF",region:"Europa",flag:"🇨🇭",sp:"AAA",moodys:"Aaa",unemployment:2.5,budgetBal:0.5,currentAcc:3.1,cbRate:1.75,bondYield10Y:0.85},
+"Frankreich":{iso:"FRA",gdp:2782,gdpPC:41980,debt:110.6,growth:1.1,inflation:1.1,pop:67.9,currency:"EUR",region:"Europa",flag:"🇫🇷",sp:"AA-",moodys:"Aa2",unemployment:7.2,budgetBal:-5.1,currentAcc:-2.3,cbRate:2.15,bondYield10Y:2.78},
+"Großbritannien":{iso:"GBR",gdp:3330,gdpPC:49850,debt:101.4,growth:1.6,inflation:3.0,pop:68.1,currency:"GBP",region:"Europa",flag:"🇬🇧",sp:"AA",moodys:"Aa3",unemployment:4.0,budgetBal:-4.8,currentAcc:-2.8,cbRate:3.75,bondYield10Y:3.85},
+"Italien":{iso:"ITA",gdp:2010,gdpPC:34350,debt:143.6,growth:0.7,inflation:1.6,pop:58.9,currency:"EUR",region:"Europa",flag:"🇮🇹",sp:"BBB",moodys:"Baa3",unemployment:8.1,budgetBal:-7.2,currentAcc:3.2,cbRate:2.15,bondYield10Y:3.45},
+"Spanien":{iso:"ESP",gdp:1390,gdpPC:29910,debt:105.2,growth:2.4,inflation:2.3,pop:47.9,currency:"EUR",region:"Europa",flag:"🇪🇸",sp:"A",moodys:"A2",unemployment:11.5,budgetBal:-3.3,currentAcc:1.8,cbRate:2.15,bondYield10Y:3.12},
+"Niederlande":{iso:"NLD",gdp:1390,gdpPC:80450,debt:49.8,growth:1.3,inflation:1.8,pop:17.8,currency:"EUR",region:"Europa",flag:"🇳🇱",sp:"AAA",moodys:"Aaa",unemployment:3.4,budgetBal:3.2,currentAcc:6.1,cbRate:2.15,bondYield10Y:2.61},
+"Belgien":{iso:"BEL",gdp:704,gdpPC:60570,debt:95.2,growth:1.4,inflation:1.5,pop:11.6,currency:"EUR",region:"Europa",flag:"🇧🇪",sp:"AA",moodys:"Aa3",unemployment:5.8,budgetBal:-2.5,currentAcc:-1.4,cbRate:2.15,bondYield10Y:2.89},
+"Schweden":{iso:"SWE",gdp:618,gdpPC:58200,debt:33.1,growth:0.8,inflation:1.3,pop:10.6,currency:"SEK",region:"Europa",flag:"🇸🇪",sp:"AA+",moodys:"Aa1",unemployment:7.5,budgetBal:0.8,currentAcc:4.2,cbRate:3.75,bondYield10Y:1.95},
+"Polen":{iso:"POL",gdp:688,gdpPC:25100,debt:52.1,growth:2.5,inflation:4.7,pop:37.7,currency:"PLN",region:"Europa",flag:"🇵🇱",sp:"A-",moodys:"A2",unemployment:2.8,budgetBal:-6.1,currentAcc:-1.1,cbRate:5.75,bondYield10Y:4.55},
+"Norwegen":{iso:"NOR",gdp:598,gdpPC:110900,debt:23.4,growth:1.0,inflation:2.2,pop:5.5,currency:"NOK",region:"Europa",flag:"🇳🇴",sp:"AAA",moodys:"Aaa",unemployment:3.9,budgetBal:4.5,currentAcc:5.2,cbRate:4.5,bondYield10Y:2.35},
+"Dänemark":{iso:"DNK",gdp:407,gdpPC:68950,debt:33.6,growth:0.6,inflation:1.5,pop:5.9,currency:"DKK",region:"Europa",flag:"🇩🇰",sp:"AAA",moodys:"Aaa",unemployment:3.7,budgetBal:1.2,currentAcc:6.8,cbRate:4.0,bondYield10Y:2.55},
+"Finnland":{iso:"FIN",gdp:297,gdpPC:53870,debt:41.5,growth:0.8,inflation:1.6,pop:5.6,currency:"EUR",region:"Europa",flag:"🇫🇮",sp:"AA+",moodys:"Aa1",unemployment:6.1,budgetBal:-2.8,currentAcc:-0.9,cbRate:2.15,bondYield10Y:2.68},
+"Irland":{iso:"IRL",gdp:530,gdpPC:106850,debt:50.1,growth:4.6,inflation:1.8,pop:5.3,currency:"EUR",region:"Europa",flag:"🇮🇪",sp:"A+",moodys:"A1",unemployment:4.4,budgetBal:0.9,currentAcc:-3.2,cbRate:2.15,bondYield10Y:3.12},
+"Portugal":{iso:"PRT",gdp:267,gdpPC:25780,debt:98.9,growth:2.4,inflation:2.0,pop:10.4,currency:"EUR",region:"Europa",flag:"🇵🇹",sp:"A-",moodys:"A3",unemployment:6.2,budgetBal:-2.1,currentAcc:0.4,cbRate:2.15,bondYield10Y:3.18},
+"Griechenland":{iso:"GRC",gdp:219,gdpPC:27170,debt:171.1,growth:2.3,inflation:2.4,pop:10.4,currency:"EUR",region:"Europa",flag:"🇬🇷",sp:"BBB-",moodys:"Ba1",unemployment:10.5,budgetBal:1.5,currentAcc:-0.8,cbRate:2.15,bondYield10Y:3.85},
+"Tschechien":{iso:"CZE",gdp:301,gdpPC:28420,debt:37.8,growth:1.8,inflation:2.8,pop:10.5,currency:"CZK",region:"Europa",flag:"🇨🇿",sp:"AA-",moodys:"Aa3",unemployment:2.2,budgetBal:-1.5,currentAcc:-0.3,cbRate:4.5,bondYield10Y:3.95},
+"Ungarn":{iso:"HUN",gdp:226,gdpPC:23160,debt:73.6,growth:0.1,inflation:5.0,pop:9.7,currency:"HUF",region:"Europa",flag:"🇭🇺",sp:"BBB",moodys:"Baa3",unemployment:3.8,budgetBal:-4.8,currentAcc:-5.1,cbRate:6.5,bondYield10Y:5.28},
+"Rumänien":{iso:"ROU",gdp:350,gdpPC:18530,debt:48.8,growth:2.1,inflation:4.8,pop:19.0,currency:"RON",region:"Europa",flag:"🇷🇴",sp:"BBB-",moodys:"Baa3",unemployment:5.0,budgetBal:-8.3,currentAcc:-7.4,cbRate:6.5,bondYield10Y:5.15},
+"Ukraine":{iso:"UKR",gdp:179,gdpPC:4540,debt:84.4,growth:5.3,inflation:12.0,pop:37.0,currency:"UAH",region:"Europa",flag:"🇺🇦",sp:"B",moodys:"B2",unemployment:27.2,budgetBal:-15.2,currentAcc:-3.8,cbRate:16.5,bondYield10Y:12.45},
+// Europa/Asien
+"Türkei":{iso:"TUR",gdp:1339,gdpPC:15800,debt:38.2,growth:5.1,inflation:31.5,pop:85.5,currency:"TRY",region:"Europa/Asien",flag:"🇹🇷",sp:"B+",moodys:"B1",unemployment:8.8,budgetBal:-1.9,currentAcc:-5.2,cbRate:42.5,bondYield10Y:28.0},
+"Russland":{iso:"RUS",gdp:2274,gdpPC:15580,debt:18.8,growth:3.6,inflation:10.0,pop:144.4,currency:"RUB",region:"Europa/Asien",flag:"🇷🇺",sp:"NR",moodys:"NR",unemployment:2.6,budgetBal:0.8,currentAcc:1.5,cbRate:21.0,bondYield10Y:15.25},
+// Nordamerika
+"USA":{iso:"USA",gdp:28750,gdpPC:85900,debt:120.2,growth:2.7,inflation:2.4,pop:341.8,currency:"USD",region:"Nordamerika",flag:"🇺🇸",sp:"AA+",moodys:"Aaa",unemployment:4.2,budgetBal:-6.2,currentAcc:-3.1,cbRate:3.625,bondYield10Y:4.30},
+"Kanada":{iso:"CAN",gdp:2117,gdpPC:62450,debt:85.3,growth:1.5,inflation:1.9,pop:39.7,currency:"CAD",region:"Nordamerika",flag:"🇨🇦",sp:"AA",moodys:"Aa2",unemployment:6.2,budgetBal:-1.1,currentAcc:-1.8,cbRate:4.25,bondYield10Y:3.42},
+"Mexiko":{iso:"MEX",gdp:1294,gdpPC:9520,debt:55.6,growth:1.5,inflation:3.8,pop:128.3,currency:"MXN",region:"Nordamerika",flag:"🇲🇽",sp:"BBB",moodys:"Baa1",unemployment:2.6,budgetBal:-3.5,currentAcc:-1.4,cbRate:10.5,bondYield10Y:8.95},
+// Südamerika
+"Brasilien":{iso:"BRA",gdp:2353,gdpPC:11840,debt:75.8,growth:2.9,inflation:3.8,pop:215.3,currency:"BRL",region:"Südamerika",flag:"🇧🇷",sp:"BB",moodys:"Ba2",unemployment:7.9,budgetBal:-8.5,currentAcc:-3.2,cbRate:10.5,bondYield10Y:11.8},
+"Argentinien":{iso:"ARG",gdp:632,gdpPC:13920,debt:155.0,growth:-1.6,inflation:33.1,pop:46.2,currency:"ARS",region:"Südamerika",flag:"🇦🇷",sp:"CCC+",moodys:"Caa3",unemployment:6.9,budgetBal:-0.5,currentAcc:0.8,cbRate:29.0,bondYield10Y:18.0},
+"Kolumbien":{iso:"COL",gdp:419,gdpPC:7920,debt:56.4,growth:1.6,inflation:5.3,pop:52.5,currency:"COP",region:"Südamerika",flag:"🇨🇴",sp:"BBB-",moodys:"Baa3",unemployment:10.8,budgetBal:-4.1,currentAcc:-5.2,cbRate:7.75,bondYield10Y:8.45},
+"Chile":{iso:"CHL",gdp:305,gdpPC:16030,debt:57.3,growth:-0.6,inflation:4.3,pop:19.6,currency:"CLP",region:"Südamerika",flag:"🇨🇱",sp:"A",moodys:"A2",unemployment:8.5,budgetBal:-2.8,currentAcc:-1.9,cbRate:8.25,bondYield10Y:7.15},
+"Peru":{iso:"PER",gdp:289,gdpPC:8450,debt:35.8,growth:3.3,inflation:1.8,pop:34.5,currency:"PEN",region:"Südamerika",flag:"🇵🇪",sp:"BBB",moodys:"Baa3",unemployment:8.2,budgetBal:-2.5,currentAcc:-1.4,cbRate:5.75,bondYield10Y:6.85},
+"Ecuador":{iso:"ECU",gdp:125,gdpPC:6875,debt:48.2,growth:-2.0,inflation:1.2,pop:18.2,currency:"USD",region:"Südamerika",flag:"🇪🇨",sp:"CCC+",moodys:"Caa2",unemployment:3.6,budgetBal:-4.8,currentAcc:-2.1,cbRate:17.5,bondYield10Y:14.25},
+// Asien
+"China":{iso:"CHN",gdp:17920,gdpPC:12720,debt:77.1,growth:5.0,inflation:0.4,pop:1406,currency:"CNY",region:"Asien",flag:"🇨🇳",sp:"A+",moodys:"A1",unemployment:5.1,budgetBal:-4.5,currentAcc:1.2,cbRate:1.95,bondYield10Y:2.35},
+"Japan":{iso:"JPN",gdp:4231,gdpPC:33650,debt:264.6,growth:1.0,inflation:1.5,pop:123.3,currency:"JPY",region:"Asien",flag:"🇯🇵",sp:"A+",moodys:"A1",unemployment:2.4,budgetBal:-3.8,currentAcc:3.1,cbRate:0.75,bondYield10Y:1.15},
+"Indien":{iso:"IND",gdp:3736,gdpPC:2615,debt:88.2,growth:6.7,inflation:2.7,pop:1417,currency:"INR",region:"Asien",flag:"🇮🇳",sp:"BBB-",moodys:"Baa3",unemployment:3.2,budgetBal:-7.3,currentAcc:-1.8,cbRate:6.5,bondYield10Y:7.15},
+"Südkorea":{iso:"KOR",gdp:1418,gdpPC:27530,debt:48.7,growth:2.3,inflation:2.0,pop:51.8,currency:"KRW",region:"Asien",flag:"🇰🇷",sp:"AA",moodys:"Aa2",unemployment:2.8,budgetBal:0.5,currentAcc:4.3,cbRate:3.5,bondYield10Y:3.15},
+"Indonesien":{iso:"IDN",gdp:1285,gdpPC:4740,debt:29.0,growth:5.0,inflation:4.8,pop:273.5,currency:"IDR",region:"Asien",flag:"🇮🇩",sp:"BBB",moodys:"Baa2",unemployment:5.5,budgetBal:-2.1,currentAcc:-2.5,cbRate:6.0,bondYield10Y:6.85},
+"Singapur":{iso:"SGP",gdp:529,gdpPC:94650,debt:111.4,growth:2.3,inflation:1.4,pop:5.9,currency:"SGD",region:"Asien",flag:"🇸🇬",sp:"AAA",moodys:"Aaa",unemployment:2.0,budgetBal:2.8,currentAcc:20.5,cbRate:3.75,bondYield10Y:2.88},
+"Malaysia":{iso:"MYS",gdp:530,gdpPC:17620,debt:58.1,growth:3.2,inflation:1.6,pop:34.3,currency:"MYR",region:"Asien",flag:"🇲🇾",sp:"A-",moodys:"A3",unemployment:3.5,budgetBal:-3.2,currentAcc:-2.8,cbRate:3.0,bondYield10Y:3.95},
+"Thailand":{iso:"THA",gdp:505,gdpPC:7210,debt:42.1,growth:2.3,inflation:0.8,pop:71.8,currency:"THB",region:"Asien",flag:"🇹🇭",sp:"BBB+",moodys:"Baa1",unemployment:1.2,budgetBal:-3.5,currentAcc:-0.8,cbRate:2.25,bondYield10Y:3.45},
+"Philippinen":{iso:"PHL",gdp:545,gdpPC:4770,debt:60.3,growth:5.7,inflation:2.1,pop:117.3,currency:"PHP",region:"Asien",flag:"🇵🇭",sp:"BBB",moodys:"Baa2",unemployment:2.7,budgetBal:-2.8,currentAcc:-2.3,cbRate:6.5,bondYield10Y:6.25},
+"Vietnam":{iso:"VNM",gdp:429,gdpPC:4340,debt:43.6,growth:5.8,inflation:3.2,pop:99.0,currency:"VND",region:"Asien",flag:"🇻🇳",sp:"BB+",moodys:"Ba1",unemployment:2.1,budgetBal:-2.5,currentAcc:-0.6,cbRate:4.5,bondYield10Y:5.15},
+"Pakistan":{iso:"PAK",gdp:372,gdpPC:1574,debt:89.5,growth:3.0,inflation:7.0,pop:236.5,currency:"PKR",region:"Asien",flag:"🇵🇰",sp:"B-",moodys:"B3",unemployment:5.2,budgetBal:-5.8,currentAcc:-4.2,cbRate:17.5,bondYield10Y:17.85},
+"Bangladesch":{iso:"BGD",gdp:450,gdpPC:2650,debt:58.7,growth:5.8,inflation:9.5,pop:170.0,currency:"BDT",region:"Asien",flag:"🇧🇩",sp:"BB+",moodys:"Ba2",unemployment:4.9,budgetBal:-5.1,currentAcc:-0.5,cbRate:8.75,bondYield10Y:9.45},
+// Naher Osten
+"Saudi-Arabien":{iso:"SAU",gdp:1069,gdpPC:30260,debt:29.3,growth:0.8,inflation:1.9,pop:36.4,currency:"SAR",region:"Naher Osten",flag:"🇸🇦",sp:"A-",moodys:"A3",unemployment:5.5,budgetBal:1.2,currentAcc:2.8,cbRate:6.25,bondYield10Y:5.25},
+"VAE":{iso:"ARE",gdp:505,gdpPC:50560,debt:40.2,growth:3.4,inflation:1.5,pop:9.9,currency:"AED",region:"Naher Osten",flag:"🇦🇪",sp:"AA",moodys:"Aa2",unemployment:1.5,budgetBal:0.8,currentAcc:3.2,cbRate:6.25,bondYield10Y:4.15},
+"Israel":{iso:"ISR",gdp:530,gdpPC:62390,debt:60.5,growth:0.6,inflation:3.2,pop:9.2,currency:"ILS",region:"Naher Osten",flag:"🇮🇱",sp:"A",moodys:"A2",unemployment:3.6,budgetBal:-4.2,currentAcc:-2.5,cbRate:4.5,bondYield10Y:4.35},
+"Katar":{iso:"QAT",gdp:219,gdpPC:76690,debt:37.1,growth:2.4,inflation:1.2,pop:3.1,currency:"QAR",region:"Naher Osten",flag:"🇶🇦",sp:"AA",moodys:"Aa2",unemployment:0.1,budgetBal:1.5,currentAcc:4.2,cbRate:6.25,bondYield10Y:3.85},
+"Irak":{iso:"IRQ",gdp:280,gdpPC:6840,debt:55.2,growth:2.8,inflation:2.8,pop:41.0,currency:"IQD",region:"Naher Osten",flag:"🇮🇶",sp:"B",moodys:"B2",unemployment:7.2,budgetBal:0.5,currentAcc:2.1,cbRate:8.5,bondYield10Y:0},
+"Iran":{iso:"IRN",gdp:475,gdpPC:5650,debt:31.2,growth:4.6,inflation:32.0,pop:88.5,currency:"IRR",region:"Naher Osten",flag:"🇮🇷",sp:"NR",moodys:"NR",unemployment:10.6,budgetBal:-8.2,currentAcc:-3.8,cbRate:45.0,bondYield10Y:0},
+// Afrika
+"Ägypten":{iso:"EGY",gdp:347,gdpPC:3480,debt:92.8,growth:2.9,inflation:24.0,pop:104.7,currency:"EGP",region:"Afrika",flag:"🇪🇬",sp:"B+",moodys:"B2",unemployment:7.3,budgetBal:-3.8,currentAcc:-5.2,cbRate:27.75,bondYield10Y:15.35},
+"Nigeria":{iso:"NGA",gdp:252,gdpPC:1155,debt:36.7,growth:2.8,inflation:24.5,pop:223.8,currency:"NGN",region:"Afrika",flag:"🇳🇬",sp:"B-",moodys:"B3",unemployment:5.1,budgetBal:-4.2,currentAcc:-0.8,cbRate:26.75,bondYield10Y:16.85},
+"Südafrika":{iso:"ZAF",gdp:406,gdpPC:6710,debt:71.0,growth:1.1,inflation:3.2,pop:60.1,currency:"ZAR",region:"Afrika",flag:"🇿🇦",sp:"BB+",moodys:"Ba1",unemployment:34.5,budgetBal:-6.2,currentAcc:-2.1,cbRate:7.75,bondYield10Y:9.75},
+"Kenia":{iso:"KEN",gdp:104,gdpPC:1795,debt:68.4,growth:4.8,inflation:3.5,pop:54.0,currency:"KES",region:"Afrika",flag:"🇰🇪",sp:"B+",moodys:"B2",unemployment:3.9,budgetBal:-3.5,currentAcc:-3.8,cbRate:13.0,bondYield10Y:14.15},
+"Ghana":{iso:"GHA",gdp:84,gdpPC:2650,debt:43.5,growth:2.3,inflation:22.0,pop:34.3,currency:"GHS",region:"Afrika",flag:"🇬🇭",sp:"B",moodys:"B2",unemployment:5.4,budgetBal:-4.1,currentAcc:-2.5,cbRate:27.0,bondYield10Y:22.45},
+"Marokko":{iso:"MAR",gdp:152,gdpPC:4150,debt:68.1,growth:2.5,inflation:1.5,pop:37.6,currency:"MAD",region:"Afrika",flag:"🇲🇦",sp:"BB+",moodys:"Ba1",unemployment:8.2,budgetBal:-4.8,currentAcc:-0.5,cbRate:3.5,bondYield10Y:4.25},
+// Ozeanien
+"Australien":{iso:"AUS",gdp:1417,gdpPC:54780,debt:57.0,growth:1.1,inflation:2.4,pop:26.4,currency:"AUD",region:"Ozeanien",flag:"🇦🇺",sp:"AA+",moodys:"Aaa",unemployment:3.8,budgetBal:-2.1,currentAcc:-2.8,cbRate:4.35,bondYield10Y:3.95},
+"Neuseeland":{iso:"NZL",gdp:246,gdpPC:47120,debt:42.8,growth:0.8,inflation:2.2,pop:5.2,currency:"NZD",region:"Ozeanien",flag:"🇳🇿",sp:"AA+",moodys:"Aaa",unemployment:4.1,budgetBal:-1.5,currentAcc:-3.2,cbRate:4.25,bondYield10Y:4.18}
+};
+
+const DATA_DATES = {
+  gdp: '31.12.2024', gdpPC: '31.12.2024', debt: '31.12.2024', growth: '31.12.2024',
+  inflation: '28.02.2026', pop: '01.01.2025', unemployment: '31.12.2024',
+  budgetBal: '31.12.2024', currentAcc: '31.12.2024', cbRate: '01.03.2026',
+  bondYield10Y: '01.03.2026', ratings: '01.01.2026'
+};
+
+// Stock market index per country
+const STOCK_INDEX = {
+"Deutschland":{name:"DAX 40",ticker:"DAX"},"Österreich":{name:"ATX",ticker:"ATX"},"Schweiz":{name:"SMI",ticker:"SMI"},
+"Frankreich":{name:"CAC 40",ticker:"CAC"},"Großbritannien":{name:"FTSE 100",ticker:"FTSE"},"Italien":{name:"FTSE MIB",ticker:"MIB"},
+"Spanien":{name:"IBEX 35",ticker:"IBEX"},"Niederlande":{name:"AEX",ticker:"AEX"},"Belgien":{name:"BEL 20",ticker:"BEL20"},
+"Schweden":{name:"OMX 30",ticker:"OMXS30"},"Polen":{name:"WIG 20",ticker:"WIG20"},"Norwegen":{name:"OBX",ticker:"OBX"},
+"Dänemark":{name:"OMXC 25",ticker:"OMXC25"},"Finnland":{name:"OMXH 25",ticker:"OMXH25"},"Irland":{name:"ISEQ",ticker:"ISEQ"},
+"Portugal":{name:"PSI 20",ticker:"PSI20"},"Griechenland":{name:"ATHEX",ticker:"ATHEX"},"Tschechien":{name:"PX",ticker:"PX"},
+"Ungarn":{name:"BUX",ticker:"BUX"},"Rumänien":{name:"BET",ticker:"BET"},"Ukraine":{name:"PFTS",ticker:"PFTS"},
+"Türkei":{name:"BIST 100",ticker:"XU100"},"Russland":{name:"MOEX",ticker:"MOEX"},
+"USA":{name:"S&P 500",ticker:"SPX"},"Kanada":{name:"TSX",ticker:"TSX"},"Mexiko":{name:"IPC",ticker:"IPC"},
+"Brasilien":{name:"Bovespa",ticker:"BVSP"},"Argentinien":{name:"Merval",ticker:"MERV"},"Kolumbien":{name:"COLCAP",ticker:"COLCAP"},
+"Chile":{name:"IPSA",ticker:"IPSA"},"Peru":{name:"S&P/BVL",ticker:"SPBLPGPT"},"Ecuador":{name:"ECU Index",ticker:"ECU"},
+"China":{name:"Shanghai Comp.",ticker:"SSEC"},"Japan":{name:"Nikkei 225",ticker:"N225"},"Indien":{name:"SENSEX",ticker:"SENSEX"},
+"Südkorea":{name:"KOSPI",ticker:"KOSPI"},"Indonesien":{name:"JCI",ticker:"JKSE"},"Singapur":{name:"STI",ticker:"STI"},
+"Malaysia":{name:"KLCI",ticker:"KLSE"},"Thailand":{name:"SET",ticker:"SET"},"Philippinen":{name:"PSEi",ticker:"PSEI"},
+"Vietnam":{name:"VN-Index",ticker:"VNI"},"Pakistan":{name:"KSE 100",ticker:"KSE"},"Bangladesch":{name:"DSEX",ticker:"DSEX"},
+"Saudi-Arabien":{name:"Tadawul",ticker:"TASI"},"VAE":{name:"ADX",ticker:"ADX"},"Israel":{name:"TA-35",ticker:"TA35"},
+"Katar":{name:"QE Index",ticker:"QSI"},"Irak":{name:"ISX",ticker:"ISX"},"Iran":{name:"TEDPIX",ticker:"TEDPIX"},
+"Ägypten":{name:"EGX 30",ticker:"EGX30"},"Nigeria":{name:"NGX ASI",ticker:"NGSE"},"Südafrika":{name:"JSE Top 40",ticker:"TOP40"},
+"Kenia":{name:"NSE 20",ticker:"NSE20"},"Ghana":{name:"GSE-CI",ticker:"GGSECI"},"Marokko":{name:"MASI",ticker:"MASI"},
+"Australien":{name:"ASX 200",ticker:"ASX200"},"Neuseeland":{name:"NZX 50",ticker:"NZX50"}
+};
+
+// Commodity dependency: positive = net exporter/beneficiary, negative = net importer/vulnerable
+// Scale: -3 (heavily dependent importer) to +3 (major exporter)
+const COMMODITY_DEP = {
+"Deutschland":{oil:-2,gas:-2,gold:0},"Österreich":{oil:-1,gas:-1,gold:0},"Schweiz":{oil:-1,gas:-1,gold:1},
+"Frankreich":{oil:-2,gas:-1,gold:0},"Großbritannien":{oil:0,gas:-1,gold:0},"Italien":{oil:-2,gas:-2,gold:0},
+"Spanien":{oil:-2,gas:-1,gold:0},"Niederlande":{oil:-1,gas:1,gold:0},"Belgien":{oil:-1,gas:-1,gold:0},
+"Schweden":{oil:-1,gas:0,gold:1},"Polen":{oil:-1,gas:-1,gold:1},"Norwegen":{oil:3,gas:3,gold:0},
+"Dänemark":{oil:0,gas:0,gold:0},"Finnland":{oil:-1,gas:0,gold:0},"Irland":{oil:-1,gas:0,gold:0},
+"Portugal":{oil:-1,gas:-1,gold:0},"Griechenland":{oil:-1,gas:-1,gold:0},"Tschechien":{oil:-1,gas:-1,gold:0},
+"Ungarn":{oil:-1,gas:-1,gold:0},"Rumänien":{oil:0,gas:1,gold:1},"Ukraine":{oil:-1,gas:-2,gold:0},
+"Türkei":{oil:-2,gas:-2,gold:1},"Russland":{oil:3,gas:3,gold:2},
+"USA":{oil:2,gas:2,gold:1},"Kanada":{oil:3,gas:2,gold:2},"Mexiko":{oil:2,gas:0,gold:1},
+"Brasilien":{oil:2,gas:0,gold:1},"Argentinien":{oil:1,gas:1,gold:1},"Kolumbien":{oil:2,gas:0,gold:1},
+"Chile":{oil:-1,gas:-1,gold:1},"Peru":{oil:-1,gas:-1,gold:2},"Ecuador":{oil:2,gas:0,gold:0},
+"China":{oil:-3,gas:-2,gold:1},"Japan":{oil:-3,gas:-3,gold:0},"Indien":{oil:-3,gas:-2,gold:0},
+"Südkorea":{oil:-3,gas:-3,gold:0},"Indonesien":{oil:1,gas:1,gold:1},"Singapur":{oil:-1,gas:-1,gold:0},
+"Malaysia":{oil:1,gas:2,gold:0},"Thailand":{oil:-1,gas:1,gold:0},"Philippinen":{oil:-2,gas:0,gold:1},
+"Vietnam":{oil:0,gas:1,gold:0},"Pakistan":{oil:-2,gas:-1,gold:0},"Bangladesch":{oil:-2,gas:1,gold:0},
+"Saudi-Arabien":{oil:3,gas:2,gold:1},"VAE":{oil:3,gas:2,gold:0},"Israel":{oil:-1,gas:1,gold:0},
+"Katar":{oil:2,gas:3,gold:0},"Irak":{oil:3,gas:1,gold:0},"Iran":{oil:3,gas:3,gold:0},
+"Ägypten":{oil:0,gas:1,gold:1},"Nigeria":{oil:3,gas:2,gold:0},"Südafrika":{oil:-1,gas:0,gold:3},
+"Kenia":{oil:-2,gas:0,gold:0},"Ghana":{oil:1,gas:0,gold:2},"Marokko":{oil:-2,gas:-1,gold:0},
+"Australien":{oil:0,gas:2,gold:3},"Neuseeland":{oil:-1,gas:0,gold:1}
+};
+
+// Current commodity prices (updated by fetchCommodities())
+let commodityPrices = { oilWTI: 0, oilBrent: 0, gold: 0, lastUpdate: null };
+
+// Simulated historical growth data (last 10 years)
+const HISTORY = {};
+Object.keys(STATIC_DATA).forEach(name => {
+  const base = STATIC_DATA[name].growth;
+  HISTORY[name] = [];
+  for (let y = 2015; y <= 2024; y++) {
+    let val = base + (Math.sin(y * 0.7 + name.length) * 1.5) + (Math.random()-0.5)*0.5;
+    if (y === 2020) val = base - 4 - Math.random()*3; // COVID dip
+    if (y === 2021) val = base + 3 + Math.random()*2;
+    HISTORY[name].push({ year: y, value: Math.round(val*10)/10 });
+  }
+});
+
+let DATA = JSON.parse(JSON.stringify(STATIC_DATA));
+let names = Object.keys(DATA).sort();
+let exchangeRates = { USD:1, EUR:0.92, GBP:0.79, CHF:0.88, JPY:149.5 };
+let currentCurrency = 'USD';
+let favorites = JSON.parse(localStorage.getItem('debtScopeFavs') || '[]');
+let compareList = JSON.parse(localStorage.getItem('debtScopeCompare') || '[]');
+let isLive = false;
+let currentCountry = null;
+let sugIndex = -1;
+
+const searchEl = document.getElementById('search');
+const sugEl = document.getElementById('suggestions');
+const resultEl = document.getElementById('result-section');
+const noDataEl = document.getElementById('no-data');
+let chart = null;
+let histChart = null;
+
+// ═══════════════════════════════════════
+// FORMATTING
+// ═══════════════════════════════════════
+function fmtNum(n, curr) {
+  curr = curr || currentCurrency;
+  const symbols = {USD:'$',EUR:'€',GBP:'£',CHF:'CHF ',JPY:'¥'};
+  const sym = symbols[curr] || '$';
+  return fmtDE(Math.round(n)) + ' ' + sym;
+}
+
+function fmtDE(n) { return n.toLocaleString('de-AT'); }
+
+function fmtBip(n) {
+  const rate = exchangeRates[currentCurrency] || 1;
+  const converted = n * rate;
+  const sym = {USD:'$',EUR:'€',GBP:'£',CHF:'CHF',JPY:'¥'}[currentCurrency]||'$';
+  if (converted >= 1000) return (converted/1000).toFixed(1).replace('.',',')+' Bio. '+sym;
+  return fmtDE(Math.round(converted))+' Mrd. '+sym;
+}
+
+function fmtPC(n) {
+  const rate = exchangeRates[currentCurrency] || 1;
+  const converted = n * rate;
+  const sym = {USD:'$',EUR:'€',GBP:'£',CHF:'CHF',JPY:'¥'}[currentCurrency]||'$';
+  return fmtDE(Math.round(converted))+' '+sym;
+}
+
+function fmtPop(n) {
+  if (n >= 1000) return (n/1000).toFixed(2).replace('.',',')+' Mrd.';
+  if (n >= 100) return fmtDE(Math.round(n))+' Mio.';
+  return n.toFixed(1).replace('.',',')+' Mio.';
+}
+
+function debtInfo(d) {
+  if (d<40) return {label:'Niedrig',bg:'var(--green-bg)',color:'var(--green-text)',bar:'#0CB43F',tip:'Unter 40 % — fiskalisch sehr solide'};
+  if (d<60) return {label:'Moderat',bg:'var(--teal-bg)',color:'var(--teal)',bar:'#1D9E75',tip:'Unter 60 % — Maastricht-konform'};
+  if (d<90) return {label:'Erhöht',bg:'var(--amber-bg)',color:'var(--amber-text)',bar:'#EF9F27',tip:'Über 60 % — Konsolidierungsbedarf'};
+  if (d<120) return {label:'Hoch',bg:'var(--coral-bg)',color:'var(--coral-text)',bar:'#D85A30',tip:'Über 90 % — steigende Zinsbelastung'};
+  return {label:'Kritisch',bg:'var(--red-bg)',color:'var(--red-text)',bar:'#E24B4A',tip:'Über 120 % — hohes Refinanzierungsrisiko'};
+}
+
+function growthInfo(g) {
+  if (g>=3) return {label:'Stark',bg:'var(--green-bg)',color:'var(--green-text)',bar:'#0CB43F',tip:'Kräftiges Wachstum über 3 %'};
+  if (g>=1) return {label:'Solide',bg:'var(--teal-bg)',color:'var(--teal)',bar:'#1D9E75',tip:'Moderates Wachstum'};
+  if (g>=0) return {label:'Schwach',bg:'var(--amber-bg)',color:'var(--amber-text)',bar:'#EF9F27',tip:'Stagnation unter 1 %'};
+  return {label:'Rezession',bg:'var(--red-bg)',color:'var(--red-text)',bar:'#E24B4A',tip:'Negative Wirtschaftsentwicklung'};
+}
+
+function inflationInfo(i) {
+  if (i<0) return {label:'Deflation',bg:'var(--teal-bg)',color:'var(--teal)',bar:'#1D9E75',tip:'Sinkende Preise — Deflationsrisiko'};
+  if (i<2) return {label:'Niedrig',bg:'var(--green-bg)',color:'var(--green-text)',bar:'#0CB43F',tip:'Stabile Preise unter 2 %'};
+  if (i<4) return {label:'Normal',bg:'var(--teal-bg)',color:'var(--teal)',bar:'#1D9E75',tip:'Im Zielbereich der Zentralbanken'};
+  if (i<8) return {label:'Erhoeht',bg:'var(--amber-bg)',color:'var(--amber-text)',bar:'#EF9F27',tip:'Ueber dem Zielwert — Kaufkraft sinkt'};
+  if (i<20) return {label:'Hoch',bg:'var(--coral-bg)',color:'var(--coral-text)',bar:'#D85A30',tip:'Starker Preisanstieg — belastet Buerger'};
+  return {label:'Extrem',bg:'var(--red-bg)',color:'var(--red-text)',bar:'#E24B4A',tip:'Hyperinflation — massive Geldentwertung'};
+}
+
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+// ═══════════════════════════════════════
+// THEME TOGGLE
+// ═══════════════════════════════════════
+const themeToggle = document.getElementById('themeToggle');
+function initTheme() {
+  const saved = localStorage.getItem('debtScopeTheme');
+  if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme:dark)').matches)) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+}
+initTheme();
+
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('debtScopeTheme', next);
+  if (currentCountry) selectCountry(currentCountry);
+  renderRanking();
+});
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'ranking') renderRanking();
+    if (btn.dataset.tab === 'compare') renderCompare();
+  });
+});
+
+// ═══════════════════════════════════════
+// LIVE DATA FETCHING
+// ═══════════════════════════════════════
+const WB_INDICATORS = {
+  gdp: 'NY.GDP.MKTP.CD',
+  gdpPC: 'NY.GDP.PCAP.CD',
+  growth: 'NY.GDP.MKTP.KD.ZG',
+  debt: 'GC.DOD.TOTL.GD.ZS',
+  inflation: 'FP.CPI.TOTL.ZG',
+  unemployment: 'SL.UEM.TOTL.ZS',
+  currentAcc: 'BN.CAB.XOKA.GD.ZS'
+};
+
+async function fetchLiveData() {
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  statusText.textContent = 'Lade Live-Daten...';
+  statusDot.className = 'status-dot';
+
+  // Fetch exchange rates
+  try {
+    const rateResp = await fetch('https://open.er-api.com/v6/latest/USD');
+    if (rateResp.ok) {
+      const rateData = await rateResp.json();
+      if (rateData.rates) {
+        exchangeRates = rateData.rates;
+        exchangeRates.USD = 1;
+      }
+    }
+  } catch(e) { console.log('Exchange rate fetch failed, using defaults'); }
+
+  let successCount = 0;
+  let totalUpdated = 0;
+  const isoMap = {};
+  names.forEach(n => { isoMap[DATA[n].iso] = n; });
+
+  // Track which year the data comes from per indicator
+  const indicatorDates = {};
+
+  // Fetch all World Bank indicators in parallel using MRNEV (most recent non-empty value)
+  const fetchPromises = Object.entries(WB_INDICATORS).map(async ([key, indicator]) => {
+    try {
+      // Use mrnev=1 to get most recent non-empty value per country
+      const url = `https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&per_page=500&mrnev=1&source=2`;
+      const resp = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      if (!json[1]) return null;
+
+      let updated = 0;
+      let latestYear = 0;
+      json[1].forEach(entry => {
+        if (entry.value === null) return;
+        const countryName = isoMap[entry.countryiso3code];
+        if (!countryName) return;
+        const val = parseFloat(entry.value);
+        const year = parseInt(entry.date) || 0;
+        if (year > latestYear) latestYear = year;
+
+        if (key === 'gdp') { DATA[countryName].gdp = Math.round(val / 1e9); updated++; }
+        else if (key === 'gdpPC') { DATA[countryName].gdpPC = Math.round(val); updated++; }
+        else if (key === 'growth') { DATA[countryName].growth = Math.round(val*10)/10; updated++; }
+        else if (key === 'debt') { DATA[countryName].debt = Math.round(val*10)/10; updated++; }
+        else if (key === 'inflation') { DATA[countryName].inflation = Math.round(val*10)/10; updated++; }
+        else if (key === 'unemployment') { DATA[countryName].unemployment = Math.round(val*10)/10; updated++; }
+        else if (key === 'currentAcc') { DATA[countryName].currentAcc = Math.round(val*10)/10; updated++; }
+      });
+
+      if (updated > 0) {
+        successCount++;
+        totalUpdated += updated;
+        const dateLabels = {gdp:'BIP',gdpPC:'BIP/Kopf',growth:'Wachstum',debt:'Schulden',inflation:'Inflation',unemployment:'Arbeitslosigkeit',currentAcc:'Leistungsbilanz'};
+        if (latestYear > 0) {
+          indicatorDates[key] = '31.12.' + latestYear;
+          DATA_DATES[key] = '31.12.' + latestYear;
+        }
+        console.log(`✓ ${dateLabels[key]||key}: ${updated} Laender aktualisiert (Stand: ${latestYear})`);
+      }
+      return { key, updated, latestYear };
+    } catch(e) {
+      console.log(`✗ ${key}: Fetch fehlgeschlagen — ${e.message}`);
+      return null;
+    }
+  });
+
+  const results = await Promise.allSettled(fetchPromises);
+
+  // Update last refresh timestamp
+  const now = new Date();
+  const refreshTime = now.toLocaleString('de-AT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  if (successCount > 0) {
+    isLive = true;
+    statusDot.className = 'status-dot live';
+    statusText.textContent = `Live — ${successCount}/${Object.keys(WB_INDICATORS).length} Indikatoren | ${totalUpdated} Werte | ${refreshTime}`;
+  } else {
+    statusDot.className = 'status-dot offline';
+    statusText.textContent = `Offline — Statische Daten | Letzter Versuch: ${refreshTime}`;
+  }
+
+  if (currentCountry) selectCountry(currentCountry);
+  renderRanking();
+  renderCompare();
+}
+
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  if (window.debtscope) {
+    await fetchViaPython();
+  } else {
+    await fetchLiveData();
+    await fetchCommodities();
+    if (currentCountry) fetchCurrencyHistory(currentCountry);
+  }
+});
+
+// ═══════════════════════════════════════
+// PYTHON BACKEND INTEGRATION
+// ═══════════════════════════════════════
+async function fetchViaPython() {
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  statusDot.className = 'status-dot';
+
+  // First check if Python is available
+  try {
+    const pyCheck = await window.debtscope.checkPython();
+    if (!pyCheck.available) {
+      statusDot.className = 'status-dot offline';
+      statusText.textContent = 'Python3 nicht gefunden — nutze direkte APIs';
+      await fetchLiveData();
+      await fetchCommodities();
+      return;
+    }
+    statusText.textContent = 'Python (' + pyCheck.path + '): Lade Daten...';
+  } catch(e) {
+    statusText.textContent = 'Python: Lade Daten von APIs...';
+  }
+
+  // Register progress listener (replaces any previous one)
+  if (window.debtscope.onFetchProgress) {
+    window.debtscope.onFetchProgress((msg) => {
+      const lines = msg.trim().split('\n').filter(l => l.trim());
+      if (lines.length) {
+        const last = lines[lines.length - 1].trim();
+        if (last.length > 3 && last.length < 120) statusText.textContent = last;
+      }
+    });
+  }
+
+  try {
+    const result = await window.debtscope.fetchData();
+    if (result.success) {
+      statusText.textContent = 'Lade aktualisierte Daten...';
+      await loadDataFromJSON();
+    } else {
+      statusDot.className = 'status-dot offline';
+      const errMsg = result.error || 'Unbekannter Fehler';
+      statusText.textContent = 'Python: ' + errMsg.slice(0, 80);
+      console.error('Python log:', result.log);
+      // Fallback to direct API
+      await fetchLiveData();
+      await fetchCommodities();
+    }
+  } catch(e) {
+    statusDot.className = 'status-dot offline';
+    statusText.textContent = 'Fehler: ' + e.message + ' — nutze direkte APIs';
+    await fetchLiveData();
+    await fetchCommodities();
+  }
+}
+
+async function loadDataFromJSON() {
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  try {
+    const result = await window.debtscope.readData();
+    if (!result.success || !result.data) throw new Error(result.error || 'Keine Daten');
+    const json = result.data;
+    let updated = 0;
+
+    if (json.countries) {
+      for (const [name, vals] of Object.entries(json.countries)) {
+        if (!DATA[name]) continue;
+        for (const [key, val] of Object.entries(vals)) {
+          if (val !== null && val !== undefined && key in DATA[name]) {
+            DATA[name][key] = val;
+            updated++;
+          }
+        }
+      }
+    }
+
+    if (json.exchangeRates && Object.keys(json.exchangeRates).length > 0) {
+      exchangeRates = json.exchangeRates;
+    }
+    if (json.commodities) {
+      commodityPrices.gold = json.commodities.gold || commodityPrices.gold;
+      commodityPrices.oilWTI = json.commodities.oilWTI || commodityPrices.oilWTI;
+      commodityPrices.oilBrent = json.commodities.oilBrent || commodityPrices.oilBrent;
+      commodityPrices.lastUpdate = json.commodities.lastUpdate;
+    }
+    if (json.currencyHistories) window._currencyHistories = json.currencyHistories;
+    if (json.dataDates) {
+      for (const [k, v] of Object.entries(json.dataDates)) DATA_DATES[k] = v;
+    }
+
+    isLive = true;
+    statusDot.className = 'status-dot live';
+    statusText.textContent = 'Live (Python) — ' + updated + ' Werte | ' + (json.lastUpdate || '');
+
+    if (currentCountry) selectCountry(currentCountry);
+    renderRanking();
+    renderCompare();
+    renderCommodityBar();
+  } catch(e) {
+    statusDot.className = 'status-dot offline';
+    statusText.textContent = 'Fehler: ' + e.message;
+  }
+}
+
+// Override fetchCurrencyHistory to use cached data from Python
+
+// ═══════════════════════════════════════
+// COMMODITY PRICES
+// ═══════════════════════════════════════
+async function fetchCommodities() {
+  try {
+    // Gold via free API
+    const goldResp = await fetch('https://api.frankfurter.dev/v1/latest?from=XAU&to=USD', { signal: AbortSignal.timeout(10000) });
+    if (goldResp.ok) {
+      const goldData = await goldResp.json();
+      if (goldData.rates && goldData.rates.USD) {
+        commodityPrices.gold = Math.round(1/goldData.rates.USD);
+      }
+    }
+  } catch(e) { console.log('Gold price fetch failed:', e.message); }
+
+  try {
+    // Oil estimate via proxy — use a simple free endpoint
+    const oilResp = await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=EUR', { signal: AbortSignal.timeout(5000) });
+    if (oilResp.ok) {
+      // Frankfurter doesn't have oil, so we keep a reasonable static fallback
+      // In production, you'd use a commodity API
+    }
+  } catch(e) {}
+
+  // Fallback prices if API fails (updated 16.03.2026)
+  if (!commodityPrices.gold) commodityPrices.gold = 5020;
+  if (!commodityPrices.oilBrent) commodityPrices.oilBrent = 105;
+  if (!commodityPrices.oilWTI) commodityPrices.oilWTI = 101;
+  commodityPrices.lastUpdate = new Date().toLocaleString('de-AT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  // Update commodity bar if visible
+  renderCommodityBar();
+  if (currentCountry) updateCommodityImpact(currentCountry);
+}
+
+function renderCommodityBar() {
+  const el = document.getElementById('commodityBar');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="commodity-chip"><span class="commodity-icon">🛢️</span> Brent <strong>${commodityPrices.oilBrent} $</strong></div>
+    <div class="commodity-chip"><span class="commodity-icon">🛢️</span> WTI <strong>${commodityPrices.oilWTI} $</strong></div>
+    <div class="commodity-chip"><span class="commodity-icon">🥇</span> Gold <strong>${fmtDE(commodityPrices.gold)} $</strong></div>
+    <span class="commodity-updated">${commodityPrices.lastUpdate || ''}</span>
+  `;
+}
+
+function updateCommodityImpact(name) {
+  const el = document.getElementById('commodityImpact');
+  if (!el) return;
+  const dep = COMMODITY_DEP[name];
+  if (!dep) { el.innerHTML = ''; return; }
+
+  function depLabel(v) {
+    if (v >= 2) return { text: 'Stark positiv', cls: 'dep-pos', icon: '▲▲' };
+    if (v === 1) return { text: 'Leicht positiv', cls: 'dep-pos-light', icon: '▲' };
+    if (v === 0) return { text: 'Neutral', cls: 'dep-neutral', icon: '—' };
+    if (v === -1) return { text: 'Leicht negativ', cls: 'dep-neg-light', icon: '▼' };
+    return { text: 'Stark negativ', cls: 'dep-neg', icon: '▼▼' };
+  }
+
+  const items = [
+    { name: 'Oel', emoji: '🛢️', dep: dep.oil, price: `Brent ${commodityPrices.oilBrent} $` },
+    { name: 'Gas', emoji: '🔥', dep: dep.gas, price: '' },
+    { name: 'Gold', emoji: '🥇', dep: dep.gold, price: `${fmtDE(commodityPrices.gold)} $` }
+  ];
+
+  el.innerHTML = items.map(item => {
+    const d = depLabel(item.dep);
+    return `<div class="dep-row">
+      <span class="dep-commodity">${item.emoji} ${item.name}</span>
+      <span class="dep-price">${item.price}</span>
+      <span class="dep-badge ${d.cls}">${d.icon} ${d.text}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// CURRENCY HISTORY (12 months)
+// ═══════════════════════════════════════
+let currencyChart = null;
+
+async function fetchCurrencyHistory(name) {
+  const d = DATA[name];
+  if (!d || d.currency === 'USD') {
+    renderCurrencyChart(name, []);
+    return;
+  }
+  // Use cached Python data if available
+  if (window._currencyHistories && window._currencyHistories[d.currency]) {
+    renderCurrencyChart(name, window._currencyHistories[d.currency]);
+    return;
+  }
+
+  const endDate = new Date().toISOString().slice(0,10);
+  const startDate = new Date(Date.now() - 365*24*60*60*1000).toISOString().slice(0,10);
+
+  try {
+    const url = `https://api.frankfurter.dev/v1/${startDate}..${endDate}?from=USD&to=${d.currency}`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!resp.ok) { renderCurrencyChart(name, []); return; }
+    const json = await resp.json();
+
+    const points = Object.entries(json.rates).map(([date, rates]) => ({
+      date,
+      rate: rates[d.currency]
+    })).filter(p => p.rate);
+
+    renderCurrencyChart(name, points);
+  } catch(e) {
+    console.log('Currency history fetch failed:', e.message);
+    renderCurrencyChart(name, []);
+  }
+}
+
+function renderCurrencyChart(name, points) {
+  const canvas = document.getElementById('currencyHistChart');
+  if (!canvas) return;
+  const wrap = canvas.closest('.panel');
+
+  if (!points.length || DATA[name]?.currency === 'USD') {
+    if (wrap) wrap.style.display = DATA[name]?.currency === 'USD' ? 'none' : 'block';
+    if (currencyChart) { currencyChart.destroy(); currencyChart = null; }
+    return;
+  }
+  if (wrap) wrap.style.display = 'block';
+
+  const dk = isDark();
+  const labels = points.map(p => p.date);
+  const values = points.map(p => p.rate);
+  const startVal = values[0];
+  const endVal = values[values.length - 1];
+  const change = ((endVal - startVal) / startVal * 100).toFixed(1);
+  const isUp = endVal > startVal;
+
+  // Update the title
+  const titleEl = canvas.closest('.panel')?.querySelector('.panel-title');
+  if (titleEl) {
+    const arrow = isUp ? '▲' : '▼';
+    const color = isUp ? 'var(--red-text)' : 'var(--green-text)';
+    titleEl.innerHTML = `USD/${DATA[name].currency} — 12 Monate <span style="color:${color};font-weight:700;font-size:0.85rem">${arrow} ${change} %</span>`;
+  }
+
+  if (currencyChart) currencyChart.destroy();
+  currencyChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: `USD/${DATA[name].currency}`,
+        data: values,
+        borderColor: isUp ? '#E24B4A' : '#0CB43F',
+        backgroundColor: isUp ? 'rgba(226,75,74,0.08)' : 'rgba(12,180,63,0.08)',
+        fill: true,
+        tension: 0.2,
+        pointRadius: 0,
+        pointHitRadius: 8,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: ctx => new Date(ctx[0].label).toLocaleDateString('de-AT', { day:'2-digit', month:'short', year:'numeric' }),
+            label: ctx => `1 USD = ${ctx.raw.toFixed(4)} ${DATA[name].currency}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            maxTicksLimit: 6,
+            callback: function(val) { return new Date(this.getLabelForValue(val)).toLocaleDateString('de-AT',{month:'short',year:'2-digit'}); },
+            color: dk?'#999':'#6B6B6B',font:{family:'DM Mono',size:10}
+          },
+          grid:{color:dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)'}
+        },
+        y: {
+          ticks:{color:dk?'#999':'#6B6B6B',font:{family:'DM Mono',size:10},callback:v=>v.toFixed(2)},
+          grid:{color:dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)'}
+        }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// CURRENCY
+// ═══════════════════════════════════════
+document.getElementById('currencySelect').addEventListener('change', (e) => {
+  currentCurrency = e.target.value;
+  if (currentCountry) selectCountry(currentCountry);
+  renderRanking();
+  renderCompare();
+});
+
+// ═══════════════════════════════════════
+// FAVORITES
+// ═══════════════════════════════════════
+function saveFavs() { localStorage.setItem('debtScopeFavs', JSON.stringify(favorites)); }
+function renderFavBar() {
+  const bar = document.getElementById('favBar');
+  if (!favorites.length) { bar.innerHTML = ''; return; }
+  bar.innerHTML = favorites.map(f =>
+    `<div class="fav-item" data-name="${f}">${DATA[f]?.flag||''} ${f}<span class="fav-remove" data-name="${f}">✕</span></div>`
+  ).join('');
+  bar.querySelectorAll('.fav-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.classList.contains('fav-remove')) {
+        favorites = favorites.filter(f => f !== e.target.dataset.name);
+        saveFavs(); renderFavBar(); updateFavBtn();
+        return;
+      }
+      selectCountry(el.dataset.name);
+    });
+  });
+}
+
+function updateFavBtn() {
+  const btn = document.getElementById('favBtn');
+  if (!currentCountry) return;
+  const isFav = favorites.includes(currentCountry);
+  btn.classList.toggle('fav-active', isFav);
+  btn.textContent = isFav ? '★ Favorit' : '☆ Favorit';
+}
+
+document.getElementById('favBtn').addEventListener('click', () => {
+  if (!currentCountry) return;
+  if (favorites.includes(currentCountry)) {
+    favorites = favorites.filter(f => f !== currentCountry);
+  } else {
+    favorites.push(currentCountry);
+  }
+  saveFavs(); renderFavBar(); updateFavBtn();
+});
+
+renderFavBar();
+
+// ═══════════════════════════════════════
+// SEARCH & SUGGESTIONS (with keyboard nav)
+// ═══════════════════════════════════════
+function showSuggestions(input, sugContainer, onSelect) {
+  let idx = -1;
+
+  input.addEventListener('input', () => {
+    idx = -1;
+    const v = input.value.trim().toLowerCase();
+    if (!v) { sugContainer.style.display='none'; return; }
+    const matches = names.filter(n => n.toLowerCase().includes(v));
+    if (!matches.length) { sugContainer.style.display='none'; return; }
+    sugContainer.innerHTML = matches.slice(0,8).map((m,i) =>
+      `<div class="sug-item" data-idx="${i}" data-name="${m}"><span class="sug-flag">${DATA[m].flag}</span><span class="sug-name">${m}</span>${favorites.includes(m)?'<span class="sug-fav">★</span>':''}<span class="sug-region">${DATA[m].region}</span></div>`
+    ).join('');
+    sugContainer.style.display = 'block';
+    sugContainer.querySelectorAll('.sug-item').forEach(el =>
+      el.addEventListener('click', () => onSelect(el.dataset.name))
+    );
+  });
+
+  input.addEventListener('keydown', e => {
+    const items = sugContainer.querySelectorAll('.sug-item');
+    if (!items.length && e.key !== 'Enter') return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      idx = Math.min(idx + 1, items.length - 1);
+      items.forEach((el,i) => el.classList.toggle('active', i===idx));
+      if (items[idx]) items[idx].scrollIntoView({block:'nearest'});
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      idx = Math.max(idx - 1, 0);
+      items.forEach((el,i) => el.classList.toggle('active', i===idx));
+      if (items[idx]) items[idx].scrollIntoView({block:'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (idx >= 0 && items[idx]) {
+        onSelect(items[idx].dataset.name);
+      } else {
+        const v = input.value.trim();
+        const match = names.find(n => n.toLowerCase() === v.toLowerCase());
+        if (match) onSelect(match);
+        else { resultEl.style.display='none'; noDataEl.style.display='block'; }
+      }
+      sugContainer.style.display='none';
+    } else if (e.key === 'Escape') {
+      sugContainer.style.display = 'none';
+    }
+  });
+}
+
+showSuggestions(searchEl, sugEl, (name) => { selectCountry(name); searchEl.value = name; sugEl.style.display='none'; });
+
+const compareSearchEl = document.getElementById('compareSearch');
+const compareSugEl = document.getElementById('compareSuggestions');
+showSuggestions(compareSearchEl, compareSugEl, (name) => {
+  addToCompare(name);
+  compareSearchEl.value = '';
+  compareSugEl.style.display = 'none';
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-card')) {
+    sugEl.style.display='none';
+    compareSugEl.style.display='none';
+  }
+});
+
+// ═══════════════════════════════════════
+// COMPARE
+// ═══════════════════════════════════════
+function saveCompare() { localStorage.setItem('debtScopeCompare', JSON.stringify(compareList)); }
+
+function addToCompare(name) {
+  if (compareList.includes(name) || compareList.length >= 3) return;
+  compareList.push(name);
+  saveCompare();
+  renderCompare();
+}
+
+document.getElementById('addCompareBtn').addEventListener('click', () => {
+  if (currentCountry) {
+    addToCompare(currentCountry);
+    // Switch to compare tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector('[data-tab="compare"]').classList.add('active');
+    document.getElementById('tab-compare').classList.add('active');
+  }
+});
+
+function renderCompare() {
+  const bar = document.getElementById('compareBar');
+  const content = document.getElementById('compareContent');
+
+  if (!compareList.length) {
+    bar.innerHTML = '<span class="compare-hint">Waehle 2-3 Laender zum Vergleichen</span>';
+    content.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = compareList.map(c =>
+    `<span class="compare-tag">${DATA[c]?.flag||''} ${c} <span class="tag-remove" data-name="${c}">+</span></span>`
+  ).join('') + (compareList.length < 3 ? '<span class="compare-hint">+ weiteres Land</span>' : '');
+
+  bar.querySelectorAll('.tag-remove').forEach(el => {
+    el.addEventListener('click', () => {
+      compareList = compareList.filter(c => c !== el.dataset.name);
+      saveCompare(); renderCompare();
+    });
+  });
+
+  if (compareList.length < 2) {
+    content.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:0.9rem;">Waehle mindestens 2 Laender</div>';
+    return;
+  }
+
+  // Export button
+  let html = '<div class="export-bar"><button class="btn-export" id="exportPdfBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>PDF Report exportieren</button></div>';
+
+  // Cards
+  html += '<div class="compare-grid">';
+  compareList.forEach(name => {
+    const d = DATA[name];
+    html += `
+      <div class="compare-col">
+        <div class="compare-col-header">
+          <span class="compare-col-flag">${d.flag}</span>
+          <span class="compare-col-name">${name}</span>
+        </div>
+        <div class="compare-stat"><span class="compare-stat-label">BIP</span><span class="compare-stat-val">${fmtBip(d.gdp)}</span></div>
+        <div class="compare-stat"><span class="compare-stat-label">BIP/Kopf</span><span class="compare-stat-val">${fmtPC(d.gdpPC)}</span></div>
+        <div class="compare-stat"><span class="compare-stat-label">Schulden</span><span class="compare-stat-val">${d.debt.toFixed(1)} %</span></div>
+        <div class="compare-stat"><span class="compare-stat-label">Wachstum</span><span class="compare-stat-val">${d.growth>0?'+':''}${d.growth.toFixed(1)} %</span></div>
+        <div class="compare-stat"><span class="compare-stat-label">Inflation</span><span class="compare-stat-val" style="color:${inflationInfo(d.inflation).color}">${d.inflation.toFixed(1)} %</span></div>
+        <div class="compare-stat"><span class="compare-stat-label">Bevoelkerung</span><span class="compare-stat-val">${fmtPop(d.pop)}</span></div>
+      </div>
+    `;
+  });
+  html += '</div>';
+
+  // Comparison charts
+  html += `<div class="panel"><div class="panel-title">BIP pro Kopf - Direktvergleich</div><div class="chart-wrap"><canvas id="compareDirectChart"></canvas></div></div>`;
+  html += `<div class="panel"><div class="panel-title">Schuldenquote - Direktvergleich</div><div class="chart-wrap"><canvas id="compareDebtChart"></canvas></div></div>`;
+
+  content.innerHTML = html;
+
+  // PDF export button handler
+  document.getElementById('exportPdfBtn').addEventListener('click', () => generateComparisonPDF());
+
+  // Render charts
+  const colors = ['#2871ED', '#E24B4A', '#0CB43F'];
+  const dk = isDark();
+
+  new Chart(document.getElementById('compareDirectChart'), {
+    type:'bar',
+    data:{
+      labels: compareList.map(c => DATA[c].flag + ' ' + c),
+      datasets:[{data: compareList.map(c => DATA[c].gdpPC * (exchangeRates[currentCurrency]||1)), backgroundColor: colors.slice(0,compareList.length), borderRadius:6, barPercentage:0.5}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:dk?'#ccc':'#1A1A1A',font:{family:'DM Sans',size:12}},grid:{display:false}},
+        y:{ticks:{callback:v=>fmtDE(v),color:dk?'#999':'#6B6B6B',font:{family:'DM Mono',size:11}},grid:{color:dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)'}}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('compareDebtChart'), {
+    type:'bar',
+    data:{
+      labels: compareList.map(c => DATA[c].flag + ' ' + c),
+      datasets:[{data: compareList.map(c => DATA[c].debt), backgroundColor: compareList.map(c => debtInfo(DATA[c].debt).bar), borderRadius:6, barPercentage:0.5}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:dk?'#ccc':'#1A1A1A',font:{family:'DM Sans',size:12}},grid:{display:false}},
+        y:{ticks:{callback:v=>v+' %',color:dk?'#999':'#6B6B6B',font:{family:'DM Mono',size:11}},grid:{color:dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)'}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// COUNTRY ANALYSIS GENERATOR
+// ═══════════════════════════════════════
+function generateCountryAnalysis(name) {
+  const d = DATA[name];
+  const hist = HISTORY[name] || [];
+  const debtAbs = Math.round(d.gdp * d.debt / 100);
+  const debtPC = Math.round(d.gdp * d.debt / 100 / d.pop * 1000);
+  const di = debtInfo(d.debt);
+  const gi = growthInfo(d.growth);
+
+  let analysis = '';
+
+  // Debt assessment
+  if (d.debt > 120) {
+    analysis += `${name} weist mit ${d.debt.toFixed(1)} % eine kritische Schuldenquote auf. `;
+    analysis += `Die Gesamtverschuldung belaeuft sich auf geschaetzt ${fmtBip(debtAbs)}, was pro Kopf etwa ${fmtDE(debtPC)} $ entspricht. `;
+    analysis += `Haupttreiber sind in der Regel hohe Sozialausgaben, Konjunkturpakete und steigende Zinslasten auf bestehende Schulden. `;
+    analysis += `Bei diesem Niveau besteht ein erhoehtes Refinanzierungsrisiko, da Investoren hoehere Zinsen verlangen.`;
+  } else if (d.debt > 90) {
+    analysis += `${name} hat mit ${d.debt.toFixed(1)} % eine hohe Schuldenquote. `;
+    analysis += `Die absolute Verschuldung liegt bei geschaetzt ${fmtBip(debtAbs)}. `;
+    analysis += `Typische Ursachen sind vergangene Konjunkturprogramme, Pandemie-bedingte Ausgaben und strukturelle Haushaltsdefizite. `;
+    analysis += `Die Zinslast nimmt einen wachsenden Anteil des Staatshaushalts ein.`;
+  } else if (d.debt > 60) {
+    analysis += `${name} befindet sich mit ${d.debt.toFixed(1)} % Schuldenquote im erhoehten, aber noch handhabbaren Bereich. `;
+    analysis += `Die Verschuldung von ${fmtBip(debtAbs)} liegt ueber der Maastricht-Grenze von 60 %. `;
+    analysis += `Konsolidierungsmassnahmen und Wirtschaftswachstum koennten helfen, die Quote mittelfristig zu senken.`;
+  } else if (d.debt > 40) {
+    analysis += `${name} weist mit ${d.debt.toFixed(1)} % eine moderate Schuldenquote auf, die unter der Maastricht-Grenze liegt. `;
+    analysis += `Die Gesamtverschuldung von ${fmtBip(debtAbs)} ist im internationalen Vergleich gut kontrolliert. `;
+    analysis += `Der fiskalische Spielraum fuer Investitionen und Krisenmassnahmen ist gegeben.`;
+  } else {
+    analysis += `${name} zeigt mit nur ${d.debt.toFixed(1)} % eine vorbildlich niedrige Schuldenquote. `;
+    analysis += `Mit einer Gesamtverschuldung von ${fmtBip(debtAbs)} gehoert das Land zu den fiskalisch solidesten weltweit. `;
+    analysis += `Gruende sind haeufig strenge Haushaltsdisziplin, Rohstoffeinnahmen oder eine konservative Finanzpolitik.`;
+  }
+
+  analysis += '\n\n';
+
+  // Growth assessment
+  if (d.growth >= 5) {
+    analysis += `Das Wirtschaftswachstum von ${d.growth.toFixed(1)} % ist bemerkenswert stark. `;
+    analysis += `Treiber sind oft eine junge Bevoelkerung, steigende Industrialisierung und wachsender Konsum. `;
+    analysis += `Dieses Wachstum kann langfristig helfen, die Schuldenquote zu reduzieren, sofern die Neuverschuldung kontrolliert bleibt.`;
+  } else if (d.growth >= 3) {
+    analysis += `Mit ${d.growth.toFixed(1)} % realem Wachstum zeigt ${name} eine kraeftige wirtschaftliche Dynamik. `;
+    analysis += `Positive Faktoren koennten Exporte, Infrastrukturinvestitionen oder ein starker Dienstleistungssektor sein. `;
+    analysis += `Bei anhaltendem Wachstum ist eine schrittweise Schuldenreduktion realistisch.`;
+  } else if (d.growth >= 1) {
+    analysis += `${name} waechst mit ${d.growth.toFixed(1)} % moderat. `;
+    analysis += `Das Wachstum reicht aus, um die Schuldenlast stabil zu halten, sofern keine neuen Ausgabenprogramme hinzukommen. `;
+    analysis += `Strukturreformen koennten das Wachstumspotenzial weiter steigern.`;
+  } else if (d.growth >= 0) {
+    analysis += `Mit nur ${d.growth.toFixed(1)} % Wachstum stagniert die Wirtschaft von ${name}. `;
+    analysis += `In dieser Situation steigt die Schuldenquote tendenziell, da die Steuereinnahmen nicht ausreichend wachsen. `;
+    analysis += `Investitionsanreize und Strukturreformen werden dringend empfohlen.`;
+  } else {
+    analysis += `${name} befindet sich mit ${d.growth.toFixed(1)} % in einer Rezession. `;
+    analysis += `Schrumpfende Wirtschaftsleistung fuehrt automatisch zu einer steigenden Schuldenquote, selbst ohne neue Kredite. `;
+    analysis += `Moegliche Ursachen: globale Konjunkturschwaeche, politische Instabilitaet oder Strukturprobleme im Inland.`;
+  }
+
+  analysis += '\n\n';
+
+  // Inflation assessment
+  const ii = inflationInfo(d.inflation);
+  if (d.inflation < 0) {
+    analysis += `${name} verzeichnet mit ${d.inflation.toFixed(1)} % eine Deflation. `;
+    analysis += `Sinkende Preise koennen auf schwache Nachfrage hindeuten und die Schuldenlast real erhoehen, da der Nominalwert der Schulden gleichbleibt waehrend die Wirtschaftsleistung schrumpft.`;
+  } else if (d.inflation < 2) {
+    analysis += `Die Inflationsrate von ${d.inflation.toFixed(1)} % zeigt ein stabiles Preisniveau in ${name}. `;
+    analysis += `Dies liegt im Zielbereich der meisten Zentralbanken und deutet auf eine ausgewogene Geldpolitik hin.`;
+  } else if (d.inflation < 4) {
+    analysis += `Mit ${d.inflation.toFixed(1)} % Inflation bewegt sich ${name} noch in einem normalen Bereich. `;
+    analysis += `Die Zentralbank behaelt in der Regel die Kontrolle, jedoch koennte ein weiterer Anstieg geldpolitische Straffungen erfordern.`;
+  } else if (d.inflation < 8) {
+    analysis += `Die erhoehte Inflation von ${d.inflation.toFixed(1)} % in ${name} belastet Verbraucher und Sparer. `;
+    analysis += `Typische Ursachen sind expansive Fiskalpolitik, Lieferkettenprobleme oder steigende Energiepreise. `;
+    analysis += `Die Zentralbank steht unter Druck, die Zinsen anzuheben, was das Wirtschaftswachstum bremsen kann.`;
+  } else if (d.inflation < 20) {
+    analysis += `${name} kaempft mit einer hohen Inflation von ${d.inflation.toFixed(1)} %. `;
+    analysis += `Der starke Preisanstieg fuehrt zu erheblichem Kaufkraftverlust und trifft besonders einkommensschwache Bevoelkerungsgruppen. `;
+    analysis += `Ohne entschlossene geldpolitische Massnahmen droht eine Lohn-Preis-Spirale.`;
+  } else {
+    analysis += `${name} leidet unter extremer Inflation von ${d.inflation.toFixed(1)} %. `;
+    analysis += `Dies deutet auf eine schwere Waehrungskrise oder hyperinflationaere Tendenzen hin. `;
+    analysis += `Die Bevoelkerung erlebt eine massive Geldentwertung, und auslaendische Investoren verlieren das Vertrauen.`;
+  }
+
+  analysis += '\n\n';
+
+  // Historical trend
+  if (hist.length >= 2) {
+    const recent = hist.slice(-3);
+    const trend = recent[recent.length-1].value - recent[0].value;
+    if (trend > 1) {
+      analysis += `Der Wachstumstrend der letzten Jahre ist positiv (Anstieg um ${trend.toFixed(1)} Prozentpunkte), was auf eine wirtschaftliche Erholung hindeutet.`;
+    } else if (trend < -1) {
+      analysis += `Der Wachstumstrend zeigt einen Rueckgang um ${Math.abs(trend).toFixed(1)} Prozentpunkte in den letzten Jahren, was auf strukturelle Herausforderungen hindeutet.`;
+    } else {
+      analysis += `Das Wachstum hat sich in den letzten Jahren weitgehend stabilisiert, mit geringen Schwankungen.`;
+    }
+  }
+
+  return analysis;
+}
+
+function generateComparativeInsight(countries) {
+  const sorted = [...countries].sort((a,b) => DATA[a].debt - DATA[b].debt);
+  const lowest = sorted[0];
+  const highest = sorted[sorted.length - 1];
+
+  let insight = '';
+  insight += `Im direkten Vergleich hat ${lowest} mit ${DATA[lowest].debt.toFixed(1)} % die niedrigste und ${highest} mit ${DATA[highest].debt.toFixed(1)} % die hoechste Schuldenquote. `;
+  insight += `Der Unterschied betraegt ${(DATA[highest].debt - DATA[lowest].debt).toFixed(1)} Prozentpunkte.\n\n`;
+
+  const sortedGDP = [...countries].sort((a,b) => DATA[b].gdpPC - DATA[a].gdpPC);
+  insight += `Beim BIP pro Kopf fuehrt ${sortedGDP[0]} mit ${fmtDE(DATA[sortedGDP[0]].gdpPC)} $. `;
+
+  const sortedGrowth = [...countries].sort((a,b) => DATA[b].growth - DATA[a].growth);
+  insight += `Das staerkste Wirtschaftswachstum verzeichnet ${sortedGrowth[0]} mit ${DATA[sortedGrowth[0]].growth > 0 ? '+' : ''}${DATA[sortedGrowth[0]].growth.toFixed(1)} %.\n\n`;
+
+  // Inflation comparison
+  const sortedInfl = [...countries].sort((a,b) => DATA[a].inflation - DATA[b].inflation);
+  const lowestInfl = sortedInfl[0];
+  const highestInfl = sortedInfl[sortedInfl.length - 1];
+  if (countries.length >= 2) {
+    insight += `Bei der Inflation weist ${lowestInfl} mit ${DATA[lowestInfl].inflation.toFixed(1)} % die niedrigste und ${highestInfl} mit ${DATA[highestInfl].inflation.toFixed(1)} % die hoechste Rate auf. `;
+    if (DATA[highestInfl].inflation > 8) {
+      insight += `Die hohe Inflation in ${highestInfl} deutet auf erheblichen Kaufkraftverlust und moegliche geldpolitische Herausforderungen hin. `;
+    } else if (DATA[highestInfl].inflation > 4) {
+      insight += `Die erhoehte Inflation in ${highestInfl} liegt ueber dem typischen Zielwert der Zentralbanken von 2 %. `;
+    }
+    insight += '\n\n';
+  }
+
+  // Fiscal outlook
+  countries.forEach(name => {
+    const d = DATA[name];
+    if (d.growth > 2 && d.debt < 60) {
+      insight += `${name} befindet sich in einer komfortablen fiskalischen Position mit starkem Wachstum und niedriger Verschuldung. `;
+    } else if (d.growth > 2 && d.debt > 90) {
+      insight += `${name} koennte trotz hoher Schulden durch das kraeftige Wachstum von ${d.growth.toFixed(1)} % mittelfristig entschulden. `;
+    } else if (d.growth < 1 && d.debt > 90) {
+      insight += `${name} steht vor einer doppelten Herausforderung: hohe Schulden bei schwachem Wachstum erhoehen das Risiko einer Schuldenspirale. `;
+    } else if (d.growth < 0) {
+      insight += `${name} muss mit Rezession und damit verbundenen Steuerausfaellen rechnen, was die Haushaltslage verschaerft. `;
+    }
+  });
+
+  return insight;
+}
+
+// ═══════════════════════════════════════
+// PDF GENERATION
+// ═══════════════════════════════════════
+function generateComparisonPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const margin = 20;
+  const contentW = W - margin * 2;
+  let y = 0;
+
+  function checkPage(needed) {
+    if (y + needed > H - 25) {
+      doc.addPage();
+      y = 20;
+      return true;
+    }
+    return false;
+  }
+
+  // ── Header ──
+  // Blue header bar
+  doc.setFillColor(30, 58, 95);
+  doc.rect(0, 0, W, 42, 'F');
+
+  // Accent line
+  doc.setFillColor(40, 113, 237);
+  doc.rect(0, 42, W, 2, 'F');
+
+  // Title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(255, 255, 255);
+  doc.text('DebtScope', margin, 20);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(180, 200, 230);
+  doc.text('Laendervergleich - Finanzanalyse', margin, 30);
+
+  // Date
+  const today = new Date().toLocaleDateString('de-AT', { day: '2-digit', month: 'long', year: 'numeric' });
+  doc.setFontSize(9);
+  doc.setTextColor(140, 170, 210);
+  doc.text(today, W - margin, 30, { align: 'right' });
+
+  // Countries subtitle
+  doc.setFontSize(10);
+  doc.text(compareList.join('  |  '), W - margin, 20, { align: 'right' });
+
+  y = 54;
+
+  // ── Overview Table ──
+  doc.setTextColor(30, 58, 95);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text('Ueberblick', margin, y);
+  y += 8;
+
+  const tableData = compareList.map(name => {
+    const d = DATA[name];
+    return [
+      name,
+      fmtBip(d.gdp).replace(/\u00a0/g, ' '),
+      fmtDE(Math.round(d.gdpPC * (exchangeRates[currentCurrency] || 1))) + ' $',
+      d.debt.toFixed(1) + ' %',
+      (d.growth > 0 ? '+' : '') + d.growth.toFixed(1) + ' %',
+      d.inflation.toFixed(1) + ' %',
+      fmtPop(d.pop).replace(/\u00a0/g, ' ')
+    ];
+  });
+
+  doc.autoTable({
+    startY: y,
+    head: [['Land', 'BIP', 'BIP/Kopf', 'Schuldenquote', 'Wachstum', 'Inflation', 'Bevoelkerung']],
+    body: tableData,
+    margin: { left: margin, right: margin },
+    headStyles: {
+      fillColor: [40, 113, 237],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 8.5
+    },
+    bodyStyles: {
+      fontSize: 8.5,
+      textColor: [30, 30, 30]
+    },
+    alternateRowStyles: {
+      fillColor: [240, 245, 255]
+    },
+    columnStyles: {
+      0: { fontStyle: 'bold', cellWidth: 26 },
+      3: { halign: 'right' },
+      4: { halign: 'right' },
+      5: { halign: 'right' },
+    },
+    theme: 'grid',
+    styles: { cellPadding: 2.5, lineColor: [200, 210, 230], lineWidth: 0.3 }
+  });
+
+  y = doc.lastAutoTable.finalY + 14;
+
+  // ── Comparative Insight ──
+  checkPage(50);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.setTextColor(30, 58, 95);
+  doc.text('Vergleichende Einschaetzung', margin, y);
+  y += 8;
+
+  // Blue accent bar
+  doc.setFillColor(40, 113, 237);
+  doc.rect(margin, y - 1, 40, 1.5, 'F');
+  y += 6;
+
+  const insight = generateComparativeInsight(compareList);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(50, 50, 50);
+  const insightLines = doc.splitTextToSize(insight, contentW);
+  insightLines.forEach(line => {
+    checkPage(6);
+    doc.text(line, margin, y);
+    y += 5;
+  });
+
+  y += 10;
+
+  // ── Individual Country Analyses ──
+  compareList.forEach((name, idx) => {
+    checkPage(60);
+    const d = DATA[name];
+    const di = debtInfo(d.debt);
+
+    // Country header box
+    doc.setFillColor(245, 248, 255);
+    doc.roundedRect(margin, y - 2, contentW, 14, 2, 2, 'F');
+    doc.setDrawColor(40, 113, 237);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y - 2, margin, y + 12);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(30, 58, 95);
+    doc.text(`${name}`, margin + 4, y + 6);
+
+    // Rating badges
+    const ratingStr = `S&P: ${d.sp||'NR'}  |  Moody's: ${d.moodys||'NR'}`;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 120, 150);
+    doc.text(ratingStr, margin + 4, y + 11);
+
+    // Debt badge
+    const badgeText = di.label;
+    const badgeW = doc.getStringUnitWidth(badgeText) * 8 / doc.internal.scaleFactor + 8;
+    const badgeX = W - margin - badgeW;
+
+    if (d.debt < 40) doc.setFillColor(200, 240, 210);
+    else if (d.debt < 60) doc.setFillColor(200, 230, 220);
+    else if (d.debt < 90) doc.setFillColor(255, 240, 200);
+    else if (d.debt < 120) doc.setFillColor(255, 220, 200);
+    else doc.setFillColor(255, 210, 210);
+
+    doc.roundedRect(badgeX, y, badgeW, 8, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(80, 80, 80);
+    doc.text(badgeText, badgeX + badgeW / 2, y + 5.5, { align: 'center' });
+
+    y += 18;
+
+    // Key metrics mini-table
+    doc.autoTable({
+      startY: y,
+      body: [
+        ['Schuldenquote', d.debt.toFixed(1) + ' %', 'BIP nominal', fmtBip(d.gdp).replace(/\u00a0/g, ' ')],
+        ['Schulden absolut', fmtBip(Math.round(d.gdp * d.debt / 100)).replace(/\u00a0/g, ' '), 'Schulden/Kopf', fmtDE(Math.round(d.gdp * d.debt / 100 / d.pop * 1000)) + ' $'],
+        ['Wachstum', (d.growth > 0 ? '+' : '') + d.growth.toFixed(1) + ' %', 'Inflation', d.inflation.toFixed(1) + ' %'],
+        ['Arbeitslosigkeit', d.unemployment.toFixed(1) + ' %', 'Haushaltssaldo', (d.budgetBal>0?'+':'') + d.budgetBal.toFixed(1) + ' % BIP'],
+        ['Leistungsbilanz', (d.currentAcc>0?'+':'') + d.currentAcc.toFixed(1) + ' % BIP', 'Leitzins', d.cbRate.toFixed(2) + ' %'],
+        ['10J-Anleihe', d.bondYield10Y.toFixed(2) + ' %', 'Region', d.region],
+      ],
+      margin: { left: margin, right: margin },
+      theme: 'plain',
+      styles: { fontSize: 8.5, cellPadding: 2, textColor: [60, 60, 60] },
+      columnStyles: {
+        0: { fontStyle: 'bold', textColor: [100, 100, 100], cellWidth: 35 },
+        1: { cellWidth: 45 },
+        2: { fontStyle: 'bold', textColor: [100, 100, 100], cellWidth: 35 },
+        3: { cellWidth: 45 },
+      }
+    });
+
+    y = doc.lastAutoTable.finalY + 6;
+
+    // Analysis text
+    const analysis = generateCountryAnalysis(name);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(50, 50, 50);
+    const lines = doc.splitTextToSize(analysis, contentW);
+    lines.forEach(line => {
+      checkPage(5.5);
+      doc.text(line, margin, y);
+      y += 4.8;
+    });
+
+    y += 12;
+  });
+
+  // ── Footer on every page ──
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+
+    // Footer line
+    doc.setDrawColor(200, 210, 230);
+    doc.setLineWidth(0.3);
+    doc.line(margin, H - 15, W - margin, H - 15);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(150, 150, 150);
+    doc.text('DebtScope - Laendervergleich | Daten: IWF / Weltbank Schaetzungen 2024', margin, H - 10);
+    doc.text(`Seite ${i} / ${pageCount}`, W - margin, H - 10, { align: 'right' });
+  }
+
+  // Save
+  const fileName = `DebtScope_${compareList.join('_')}_${new Date().toISOString().slice(0,10)}.pdf`;
+  doc.save(fileName);
+}
+
+// ═══════════════════════════════════════
+// RANKING TABLE
+// ═══════════════════════════════════════
+let rankSort = { key: 'gdp', dir: 'desc' };
+let regionFilter = 'Alle';
+
+function renderRanking() {
+  // Region filters
+  const regions = ['Alle', ...new Set(names.map(n => DATA[n].region))].sort();
+  const filterEl = document.getElementById('regionFilters');
+  filterEl.innerHTML = regions.map(r =>
+    `<button class="filter-chip ${r===regionFilter?'active':''}" data-region="${r}">${r}</button>`
+  ).join('');
+  filterEl.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      regionFilter = btn.dataset.region;
+      renderRanking();
+    });
+  });
+
+  let filtered = regionFilter === 'Alle' ? [...names] : names.filter(n => DATA[n].region === regionFilter);
+
+  // Sort
+  filtered.sort((a,b) => {
+    let va = DATA[a][rankSort.key], vb = DATA[b][rankSort.key];
+    return rankSort.dir === 'desc' ? vb - va : va - vb;
+  });
+
+  const cols = [
+    {key:'rank',label:'#'},
+    {key:'name',label:'Land'},
+    {key:'gdp',label:'BIP'},
+    {key:'gdpPC',label:'BIP/Kopf'},
+    {key:'debt',label:'Schulden'},
+    {key:'growth',label:'Wachstum'},
+    {key:'inflation',label:'Inflation'}
+  ];
+
+  const arrow = (key) => rankSort.key === key ? (rankSort.dir === 'desc' ? ' ▼' : ' ▲') : '';
+
+  let html = `<div class="ranking-row header">
+    ${cols.map(c => c.key === 'rank' ? `<span>#</span>` : c.key === 'name' ? `<span>${c.label}</span>` :
+    `<span data-sort="${c.key}" style="cursor:pointer;justify-content:flex-end;">${c.label}${arrow(c.key)}</span>`).join('')}
+  </div>`;
+
+  filtered.forEach((name, i) => {
+    const d = DATA[name];
+    html += `<div class="ranking-row" data-name="${name}">
+      <span class="rank-num">${i+1}</span>
+      <span class="rank-name">${d.flag} ${name}</span>
+      <span class="rank-right">${fmtBip(d.gdp)}</span>
+      <span class="rank-right">${fmtPC(d.gdpPC)}</span>
+      <span class="rank-right">${d.debt.toFixed(1)}%</span>
+      <span class="rank-right" style="color:${growthInfo(d.growth).color}">${d.growth>0?'+':''}${d.growth.toFixed(1)}%</span>
+      <span class="rank-right" style="color:${inflationInfo(d.inflation).color}">${d.inflation.toFixed(1)}%</span>
+    </div>`;
+  });
+
+  document.getElementById('rankingTable').innerHTML = html;
+
+  // Sort handlers
+  document.querySelectorAll('[data-sort]').forEach(el => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.sort;
+      if (rankSort.key === key) rankSort.dir = rankSort.dir === 'desc' ? 'asc' : 'desc';
+      else { rankSort.key = key; rankSort.dir = 'desc'; }
+      renderRanking();
+    });
+  });
+
+  // Click row to select
+  document.querySelectorAll('.ranking-row:not(.header)').forEach(el => {
+    el.addEventListener('click', () => {
+      const name = el.dataset.name;
+      selectCountry(name);
+      searchEl.value = name;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('[data-tab="search"]').classList.add('active');
+      document.getElementById('tab-search').classList.add('active');
+    });
+  });
+}
+
+// ═══════════════════════════════════════
+// SELECT COUNTRY
+// ═══════════════════════════════════════
+function selectCountry(name) {
+  const d = DATA[name];
+  if (!d) { resultEl.style.display='none'; noDataEl.style.display='block'; return; }
+  currentCountry = name;
+  searchEl.value = name;
+  sugEl.style.display='none';
+  noDataEl.style.display='none';
+  resultEl.style.display='block';
+
+  document.getElementById('flag').textContent = d.flag;
+  document.getElementById('cname').textContent = name;
+  document.getElementById('cregion').textContent = d.region;
+  updateFavBtn();
+
+  // Credit ratings
+  function ratingGrade(r) {
+    if (!r || r === 'NR') return 'nr';
+    if (r.startsWith('AAA') || r === 'Aaa') return 'aaa';
+    if (r.startsWith('AA') || r.startsWith('Aa')) return 'aa';
+    if (r.startsWith('A') && !r.startsWith('AA') && !r.startsWith('Aa')) return 'a';
+    if (r.startsWith('BBB') || r.startsWith('Baa')) return 'bbb';
+    if (r.startsWith('BB') || r.startsWith('Ba')) return 'bb';
+    if (r.startsWith('B') && !r.startsWith('BB') && !r.startsWith('Ba') && !r.startsWith('BBB') && !r.startsWith('Baa')) return 'b';
+    return 'ccc';
+  }
+  const spEl = document.getElementById('spRating');
+  const myEl = document.getElementById('moodysRating');
+  spEl.textContent = d.sp || 'NR';
+  spEl.className = 'rating-chip grade-' + ratingGrade(d.sp);
+  myEl.textContent = d.moodys || 'NR';
+  myEl.className = 'rating-chip moodys grade-' + ratingGrade(d.moodys);
+
+  const ii = inflationInfo(d.inflation);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">BIP nominal</div><div class="metric-value">${fmtBip(d.gdp)}</div></div>
+    <div class="metric-card"><div class="metric-label">BIP / Kopf</div><div class="metric-value">${fmtPC(d.gdpPC)}</div></div>
+    <div class="metric-card"><div class="metric-label">Inflation</div><div class="metric-value" style="color:${ii.color}">${d.inflation.toFixed(1)} %</div><div class="metric-sub">${ii.label}</div></div>
+    <div class="metric-card"><div class="metric-label">Bevoelkerung</div><div class="metric-value">${fmtPop(d.pop)}</div></div>
+  `;
+
+  const di = debtInfo(d.debt);
+  document.getElementById('debt-fill').style.cssText = `width:${Math.min(d.debt/270*100,100)}%;background:${di.bar};`;
+  document.getElementById('debt-val').innerHTML = `<span style="color:${di.color}">${d.debt.toFixed(1)} %</span>`;
+  document.getElementById('debt-badge').style.cssText = `background:${di.bg};color:${di.color};`;
+  document.getElementById('debt-badge').textContent = di.label;
+  document.getElementById('debt-context').textContent = di.tip;
+
+  const gi = growthInfo(d.growth);
+  document.getElementById('growth-fill').style.cssText = `width:${Math.min(Math.abs(d.growth)/10*100,100)}%;background:${gi.bar};`;
+  document.getElementById('growth-val').innerHTML = `<span style="color:${gi.color}">${d.growth>0?'+':''}${d.growth.toFixed(1)} %</span>`;
+  document.getElementById('growth-badge').style.cssText = `background:${gi.bg};color:${gi.color};`;
+  document.getElementById('growth-badge').textContent = gi.label;
+  document.getElementById('growth-context').textContent = gi.tip;
+
+  document.getElementById('inflation-fill').style.cssText = `width:${Math.min(d.inflation/50*100,100)}%;background:${ii.bar};`;
+  document.getElementById('inflation-val').innerHTML = `<span style="color:${ii.color}">${d.inflation.toFixed(1)} %</span>`;
+  document.getElementById('inflation-badge').style.cssText = `background:${ii.bg};color:${ii.color};`;
+  document.getElementById('inflation-badge').textContent = ii.label;
+  document.getElementById('inflation-context').textContent = ii.tip;
+
+  // Macro overview grid (fund manager view)
+  function macroTile(label, value, dateKey, cssClass, sub) {
+    const dateStr = DATA_DATES[dateKey] ? `<div class="mt-date">Stand ${DATA_DATES[dateKey]}</div>` : '';
+    const subStr = sub ? `<div class="mt-sub">${sub}</div>` : '';
+    return `<div class="macro-tile ${cssClass||''}"><div class="mt-label">${label}</div><div class="mt-value">${value}</div>${subStr}${dateStr}</div>`;
+  }
+  const uClass = d.unemployment > 10 ? 'negative' : d.unemployment > 6 ? 'neutral' : '';
+  const bbClass = d.budgetBal >= 0 ? 'positive' : d.budgetBal < -5 ? 'negative' : 'neutral';
+  const caClass = d.currentAcc >= 0 ? 'positive' : d.currentAcc < -4 ? 'negative' : 'neutral';
+  document.getElementById('macroGrid').innerHTML =
+    macroTile('Arbeitslosenquote', d.unemployment.toFixed(1)+' %', 'unemployment', uClass) +
+    macroTile('Haushaltssaldo', (d.budgetBal>0?'+':'')+d.budgetBal.toFixed(1)+' % BIP', 'budgetBal', bbClass, d.budgetBal>=0?'Ueberschuss':'Defizit') +
+    macroTile('Leistungsbilanz', (d.currentAcc>0?'+':'')+d.currentAcc.toFixed(1)+' % BIP', 'currentAcc', caClass, d.currentAcc>=0?'Ueberschuss':'Defizit') +
+    macroTile('Leitzins (Zentralbank)', d.cbRate.toFixed(2)+' %', 'cbRate', '') +
+    macroTile('10J-Staatsanleihe', d.bondYield10Y.toFixed(2)+' %', 'bondYield10Y', '') +
+    macroTile('Waehrung', d.currency, '', '');
+
+  document.getElementById('dataDates').innerHTML =
+    Object.entries(DATA_DATES).map(([k,v]) => {
+      const labels = {gdp:'BIP',gdpPC:'BIP/Kopf',debt:'Schulden',growth:'Wachstum',inflation:'Inflation',pop:'Bevoelkerung',unemployment:'Arbeitslosigkeit',budgetBal:'Haushalt',currentAcc:'Leistungsbilanz',cbRate:'Leitzins',bondYield10Y:'Anleihen',ratings:'Ratings'};
+      return `<span>${labels[k]||k}: ${v}</span>`;
+    }).join('');
+
+  // Commodity impact
+  updateCommodityImpact(name);
+  renderCommodityBar();
+
+  // Stock index
+  const si = STOCK_INDEX[name];
+  if (si) {
+    document.getElementById('stockIndexPanel').style.display = 'block';
+    document.getElementById('stockIndexTitle').textContent = 'Leitindex';
+    document.getElementById('stockInfo').innerHTML = `
+      <span class="stock-name">${si.name}</span>
+      <span class="stock-ticker">${si.ticker}</span>
+      <span class="stock-note">Statisch — Kurse nicht live verfuegbar ohne API-Key</span>
+    `;
+  } else {
+    document.getElementById('stockIndexPanel').style.display = 'none';
+  }
+
+  // Currency trend (async, loads in background)
+  fetchCurrencyHistory(name);
+
+  // Historical chart
+  const dk = isDark();
+  const hist = HISTORY[name] || [];
+  if (histChart) histChart.destroy();
+  histChart = new Chart(document.getElementById('historyChart'), {
+    type: 'line',
+    data: {
+      labels: hist.map(h => h.year),
+      datasets: [{
+        label: 'BIP-Wachstum %',
+        data: hist.map(h => h.value),
+        borderColor: '#2871ED',
+        backgroundColor: 'rgba(40,113,237,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: hist.map(h => h.value >= 0 ? '#0CB43F' : '#E24B4A'),
+        pointBorderColor: 'transparent',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => (ctx.raw>0?'+':'') + ctx.raw.toFixed(1) + ' %' } }
+      },
+      scales: {
+        x: { ticks: { color: dk?'#999':'#6B6B6B', font: { family:'DM Mono', size:11 } }, grid: { color: dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)' } },
+        y: {
+          ticks: { callback: v => v + ' %', color: dk?'#999':'#6B6B6B', font: { family:'DM Mono', size:11 } },
+          grid: { color: dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)' }
+        }
+      }
+    }
+  });
+
+  // Peer comparison chart
+  const peers = names.filter(n=>n!==name).sort((a,b)=>Math.abs(DATA[a].gdp-d.gdp)-Math.abs(DATA[b].gdp-d.gdp)).slice(0,5);
+  const labels = [name,...peers];
+  const rate = exchangeRates[currentCurrency] || 1;
+  const values = labels.map(l => DATA[l].gdpPC * rate);
+  const colors = labels.map((_,i)=>i===0?'#2871ED':(dk?'#555':'#D3D1C7'));
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('compareChart'), {
+    type:'bar',
+    data:{
+      labels:labels.map(l=>DATA[l].flag+' '+l),
+      datasets:[{data:values,backgroundColor:colors,borderRadius:6,barPercentage:0.55}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmtDE(Math.round(ctx.raw))}}},
+      scales:{
+        x:{ticks:{callback:v=>fmtDE(v),color:dk?'#999':'#6B6B6B',font:{family:'DM Mono',size:11}},grid:{color:dk?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)'}},
+        y:{ticks:{color:dk?'#ccc':'#1A1A1A',font:{family:'DM Sans',size:12}},grid:{display:false}}
+      }
+    }
+  });
+
+  document.getElementById('details').innerHTML = `
+    <div class="info-row"><span class="info-key">S&P / Moody's Rating</span><span class="info-val">${d.sp||'NR'} / ${d.moodys||'NR'} <span style="font-size:0.65rem;color:var(--text-muted)">(Stand ${DATA_DATES.ratings})</span></span></div>
+    <div class="info-row"><span class="info-key">Schulden absolut (gesch.)</span><span class="info-val">${fmtBip(Math.round(d.gdp*d.debt/100))}</span></div>
+    <div class="info-row"><span class="info-key">Schulden pro Kopf (gesch.)</span><span class="info-val">${fmtPC(Math.round(d.gdp*d.debt/100/d.pop*1000))}</span></div>
+    <div class="info-row"><span class="info-key">Inflation</span><span class="info-val" style="color:${ii.color}">${d.inflation.toFixed(1)} % <span style="font-size:0.65rem;color:var(--text-muted)">(Stand ${DATA_DATES.inflation})</span></span></div>
+    <div class="info-row"><span class="info-key">Arbeitslosenquote</span><span class="info-val">${d.unemployment.toFixed(1)} %</span></div>
+    <div class="info-row"><span class="info-key">Haushaltssaldo</span><span class="info-val" style="color:${d.budgetBal>=0?'var(--green-text)':'var(--red-text)'}">${d.budgetBal>0?'+':''}${d.budgetBal.toFixed(1)} % BIP</span></div>
+    <div class="info-row"><span class="info-key">Leistungsbilanz</span><span class="info-val" style="color:${d.currentAcc>=0?'var(--green-text)':'var(--red-text)'}">${d.currentAcc>0?'+':''}${d.currentAcc.toFixed(1)} % BIP</span></div>
+    <div class="info-row"><span class="info-key">Leitzins</span><span class="info-val">${d.cbRate.toFixed(2)} %</span></div>
+    <div class="info-row"><span class="info-key">10J-Anleiherendite</span><span class="info-val">${d.bondYield10Y.toFixed(2)} %</span></div>
+    <div class="info-row"><span class="info-key">BIP-Anteil weltweit (gesch.)</span><span class="info-val">${(d.gdp/105000*100).toFixed(1).replace('.',',')} %</span></div>
+    <div class="info-row"><span class="info-key">Waehrung</span><span class="info-val">${d.currency}</span></div>
+    <div class="info-row"><span class="info-key">Region</span><span class="info-val">${d.region}</span></div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════
+document.addEventListener('keydown', e => {
+  // Cmd/Ctrl+K = focus search
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    searchEl.focus();
+    searchEl.select();
+    // Switch to search tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector('[data-tab="search"]').classList.add('active');
+    document.getElementById('tab-search').classList.add('active');
+  }
+  // Cmd/Ctrl+D = toggle dark mode
+  if ((e.metaKey || e.ctrlKey) && e.key === 'd') {
+    e.preventDefault();
+    themeToggle.click();
+  }
+});
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+searchEl.focus();
+renderRanking();
+
+document.getElementById('statusDot').className = 'status-dot offline';
+document.getElementById('statusText').textContent = 'Verbinde...';
+
+// Start: try cached data.json first, then fetch live
+(async () => {
+  if (window.debtscope) {
+    // Electron mode: load cached data.json
+    try {
+      const cached = await window.debtscope.readData();
+      if (cached.success && cached.data && cached.data.lastUpdate) {
+        await loadDataFromJSON();
+        console.log('Cache geladen:', cached.data.lastUpdate);
+      } else {
+        // No cache — run Python fetch
+        await fetchViaPython();
+      }
+    } catch(e) {
+      console.log('Cache-Fehler, nutze statische Daten');
+      fetchLiveData().then(() => fetchCommodities());
+    }
+  } else {
+    // Browser/dev mode: direct API calls
+    fetchLiveData().then(() => fetchCommodities());
+  }
+})();
+</script>
+</body>
+</html>

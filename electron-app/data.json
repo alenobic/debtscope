@@ -1,0 +1,559 @@
+{
+  "lastUpdate": "16.03.2026 22:56",
+  "lastUpdateISO": "2026-03-16T22:56:03.228072",
+  "dataDates": {
+    "gdp": "31.12.2024",
+    "debt": "31.12.2024",
+    "gdpPC": "31.12.2024",
+    "growth": "31.12.2024",
+    "inflation": "31.12.2024",
+    "unemployment": "31.12.2025",
+    "currentAcc": "31.12.2024"
+  },
+  "exchangeRates": {
+    "AUD": 1.4177,
+    "BRL": 5.2703,
+    "CAD": 1.3681,
+    "CHF": 0.78768,
+    "CNY": 6.8961,
+    "CZK": 21.289,
+    "DKK": 6.5098,
+    "EUR": 0.87123,
+    "GBP": 0.75281,
+    "HKD": 7.8307,
+    "HUF": 339.98,
+    "IDR": 16965,
+    "ILS": 3.119,
+    "INR": 92.25,
+    "ISK": 124.93,
+    "JPY": 159.14,
+    "KRW": 1490.75,
+    "MXN": 17.8001,
+    "MYR": 3.9305,
+    "NOK": 9.7134,
+    "NZD": 1.7117,
+    "PHP": 59.748,
+    "PLN": 3.7187,
+    "RON": 4.4387,
+    "SEK": 9.3823,
+    "SGD": 1.2786,
+    "THB": 32.36,
+    "TRY": 44.185,
+    "ZAR": 16.7678,
+    "USD": 1.0
+  },
+  "exchangeRateDate": "2026-03-16",
+  "commodities": {
+    "gold": 5020,
+    "oilWTI": 101,
+    "oilBrent": 105,
+    "lastUpdate": "16.03.2026 22:56"
+  },
+  "currencyHistories": {},
+  "countries": {
+    "Argentinien": {
+      "growth": -1.3,
+      "gdp": 638,
+      "gdpPC": 13970,
+      "currentAcc": 0.9,
+      "inflation": 219.9,
+      "unemployment": 7.1
+    },
+    "Australien": {
+      "growth": 1.4,
+      "gdp": 1757,
+      "debt": 57.9,
+      "gdpPC": 64604,
+      "currentAcc": -2.0,
+      "inflation": 3.2,
+      "unemployment": 4.1
+    },
+    "Österreich": {
+      "growth": -0.7,
+      "gdp": 535,
+      "gdpPC": 58269,
+      "currentAcc": 1.5,
+      "inflation": 2.9,
+      "unemployment": 5.6
+    },
+    "Bangladesch": {
+      "growth": 4.2,
+      "gdp": 450,
+      "debt": 31.2,
+      "gdpPC": 2593,
+      "currentAcc": 0.3,
+      "inflation": 10.5,
+      "unemployment": 3.8
+    },
+    "Belgien": {
+      "growth": 1.1,
+      "gdp": 671,
+      "gdpPC": 56615,
+      "currentAcc": -0.4,
+      "inflation": 3.1,
+      "unemployment": 5.9
+    },
+    "Brasilien": {
+      "growth": 3.4,
+      "gdp": 2186,
+      "debt": 81.9,
+      "gdpPC": 10311,
+      "currentAcc": -3.0,
+      "inflation": 4.4,
+      "unemployment": 6.0
+    },
+    "Kanada": {
+      "growth": 1.6,
+      "gdp": 2244,
+      "debt": 64.9,
+      "gdpPC": 54340,
+      "currentAcc": -0.5,
+      "inflation": 2.4,
+      "unemployment": 6.9
+    },
+    "Chile": {
+      "growth": 2.6,
+      "gdp": 330,
+      "debt": 13.1,
+      "gdpPC": 16710,
+      "currentAcc": -1.5,
+      "inflation": 4.3,
+      "unemployment": 9.0
+    },
+    "China": {
+      "growth": 5.0,
+      "gdp": 18744,
+      "gdpPC": 13303,
+      "currentAcc": 2.3,
+      "inflation": 0.2,
+      "unemployment": 4.6
+    },
+    "Kolumbien": {
+      "growth": 1.6,
+      "gdp": 419,
+      "debt": 71.5,
+      "gdpPC": 7919,
+      "currentAcc": -1.6,
+      "inflation": 6.6,
+      "unemployment": 8.3
+    },
+    "Tschechien": {
+      "growth": 1.2,
+      "gdp": 347,
+      "debt": 14.0,
+      "gdpPC": 31823,
+      "currentAcc": 1.7,
+      "inflation": 2.4,
+      "unemployment": 2.8
+    },
+    "Dänemark": {
+      "growth": 3.5,
+      "gdp": 425,
+      "debt": 75.3,
+      "gdpPC": 71026,
+      "currentAcc": 12.3,
+      "inflation": 1.4,
+      "unemployment": 5.5
+    },
+    "Ecuador": {
+      "growth": -2.0,
+      "gdp": 125,
+      "gdpPC": 6875,
+      "currentAcc": 5.7,
+      "inflation": 1.5,
+      "unemployment": 3.3
+    },
+    "Ägypten": {
+      "growth": 2.4,
+      "gdp": 389,
+      "debt": 85.8,
+      "gdpPC": 3338,
+      "currentAcc": -5.7,
+      "inflation": 28.3,
+      "unemployment": 6.8
+    },
+    "Finnland": {
+      "growth": 0.4,
+      "gdp": 299,
+      "debt": 58.3,
+      "gdpPC": 53150,
+      "currentAcc": -0.7,
+      "inflation": 1.6,
+      "unemployment": 9.5
+    },
+    "Frankreich": {
+      "growth": 1.2,
+      "gdp": 3160,
+      "gdpPC": 46103,
+      "currentAcc": 0.1,
+      "inflation": 2.0,
+      "unemployment": 7.5
+    },
+    "Deutschland": {
+      "growth": -0.5,
+      "gdp": 4686,
+      "debt": 20.9,
+      "gdpPC": 56104,
+      "currentAcc": 5.8,
+      "inflation": 2.3,
+      "unemployment": 3.7
+    },
+    "Ghana": {
+      "growth": 5.6,
+      "gdp": 82,
+      "gdpPC": 2391,
+      "currentAcc": 2.0,
+      "inflation": 22.8,
+      "unemployment": 3.0
+    },
+    "Griechenland": {
+      "growth": 2.1,
+      "gdp": 256,
+      "gdpPC": 24626,
+      "currentAcc": -7.1,
+      "inflation": 2.7,
+      "unemployment": 8.5
+    },
+    "Ungarn": {
+      "growth": 0.6,
+      "gdp": 223,
+      "debt": 75.5,
+      "gdpPC": 23292,
+      "currentAcc": 1.6,
+      "inflation": 3.7,
+      "unemployment": 4.5
+    },
+    "Indien": {
+      "growth": 6.5,
+      "gdp": 3910,
+      "debt": 46.5,
+      "gdpPC": 2695,
+      "currentAcc": -0.8,
+      "inflation": 5.0,
+      "unemployment": 4.2
+    },
+    "Indonesien": {
+      "growth": 5.0,
+      "gdp": 1396,
+      "debt": 30.0,
+      "gdpPC": 4925,
+      "currentAcc": -0.6,
+      "inflation": 2.2,
+      "unemployment": 3.2
+    },
+    "Iran": {
+      "growth": 3.7,
+      "gdp": 475,
+      "gdpPC": 5190,
+      "currentAcc": 11.4,
+      "inflation": 32.5,
+      "unemployment": 8.3
+    },
+    "Irak": {
+      "growth": -1.5,
+      "gdp": 280,
+      "debt": 27.4,
+      "gdpPC": 6074,
+      "currentAcc": 3.0,
+      "inflation": -12.3,
+      "unemployment": 15.5
+    },
+    "Irland": {
+      "growth": 2.6,
+      "gdp": 609,
+      "gdpPC": 112895,
+      "currentAcc": 17.4,
+      "inflation": 2.1,
+      "unemployment": 4.6
+    },
+    "Israel": {
+      "growth": 0.9,
+      "gdp": 540,
+      "debt": 88.2,
+      "gdpPC": 54177,
+      "currentAcc": 2.9,
+      "inflation": 3.1,
+      "unemployment": 3.5
+    },
+    "Italien": {
+      "growth": 0.7,
+      "gdp": 2381,
+      "debt": 77.3,
+      "gdpPC": 40385,
+      "currentAcc": 1.1,
+      "inflation": 1.0,
+      "unemployment": 6.4
+    },
+    "Japan": {
+      "growth": 0.1,
+      "gdp": 4028,
+      "gdpPC": 32487,
+      "currentAcc": 4.8,
+      "inflation": 2.7,
+      "unemployment": 2.5
+    },
+    "Kenia": {
+      "growth": 4.7,
+      "gdp": 120,
+      "gdpPC": 2132,
+      "currentAcc": -1.3,
+      "inflation": 4.5,
+      "unemployment": 5.4
+    },
+    "Südkorea": {
+      "growth": 2.0,
+      "gdp": 1875,
+      "debt": 48.6,
+      "gdpPC": 36239,
+      "currentAcc": 5.3,
+      "inflation": 2.3,
+      "unemployment": 2.7
+    },
+    "Malaysia": {
+      "growth": 5.1,
+      "gdp": 422,
+      "debt": 64.3,
+      "gdpPC": 11874,
+      "currentAcc": 1.7,
+      "inflation": 1.8,
+      "unemployment": 3.8
+    },
+    "Mexiko": {
+      "growth": 1.4,
+      "gdp": 1856,
+      "debt": 45.0,
+      "gdpPC": 14186,
+      "currentAcc": -0.9,
+      "inflation": 4.7,
+      "unemployment": 2.7
+    },
+    "Marokko": {
+      "growth": 3.8,
+      "gdp": 161,
+      "debt": 51.2,
+      "gdpPC": 4153,
+      "currentAcc": -1.2,
+      "inflation": 1.0,
+      "unemployment": 9.0
+    },
+    "Niederlande": {
+      "growth": 1.1,
+      "gdp": 1215,
+      "debt": 54.2,
+      "gdpPC": 67520,
+      "currentAcc": 9.1,
+      "inflation": 3.3,
+      "unemployment": 3.9
+    },
+    "Neuseeland": {
+      "growth": 1.3,
+      "gdp": 260,
+      "debt": 54.1,
+      "gdpPC": 49205,
+      "currentAcc": -4.7,
+      "inflation": 2.9,
+      "unemployment": 5.1
+    },
+    "Nigeria": {
+      "growth": 4.1,
+      "gdp": 252,
+      "gdpPC": 1084,
+      "currentAcc": 6.8,
+      "inflation": 33.2,
+      "unemployment": 3.1
+    },
+    "Norwegen": {
+      "growth": 2.1,
+      "gdp": 484,
+      "debt": 30.8,
+      "gdpPC": 86785,
+      "currentAcc": 14.8,
+      "inflation": 3.1,
+      "unemployment": 4.6
+    },
+    "Pakistan": {
+      "growth": 3.0,
+      "gdp": 372,
+      "debt": 55.0,
+      "gdpPC": 1479,
+      "currentAcc": 0.1,
+      "inflation": 12.6,
+      "unemployment": 5.4
+    },
+    "Peru": {
+      "growth": 3.3,
+      "gdp": 289,
+      "debt": 35.2,
+      "gdpPC": 8452,
+      "currentAcc": 2.2,
+      "inflation": 2.0,
+      "unemployment": 5.1
+    },
+    "Philippinen": {
+      "growth": 5.7,
+      "gdp": 462,
+      "debt": 43.4,
+      "gdpPC": 3985,
+      "currentAcc": -4.0,
+      "inflation": 3.2,
+      "unemployment": 2.2
+    },
+    "Polen": {
+      "growth": 3.0,
+      "gdp": 918,
+      "debt": 60.5,
+      "gdpPC": 25104,
+      "currentAcc": 0.3,
+      "inflation": 3.8,
+      "unemployment": 3.0
+    },
+    "Portugal": {
+      "growth": 2.1,
+      "gdp": 313,
+      "debt": 5.7,
+      "gdpPC": 29292,
+      "currentAcc": 2.1,
+      "inflation": 2.4,
+      "unemployment": 6.2
+    },
+    "Katar": {
+      "growth": 2.4,
+      "gdp": 219,
+      "gdpPC": 76689,
+      "currentAcc": 17.3,
+      "inflation": 1.3,
+      "unemployment": 0.1
+    },
+    "Rumänien": {
+      "growth": 0.9,
+      "gdp": 383,
+      "gdpPC": 20080,
+      "currentAcc": -8.2,
+      "inflation": 5.7,
+      "unemployment": 6.0
+    },
+    "Russland": {
+      "growth": 4.3,
+      "gdp": 2174,
+      "debt": 18.5,
+      "gdpPC": 14889,
+      "currentAcc": 2.9,
+      "inflation": 8.4,
+      "unemployment": 2.1
+    },
+    "Saudi-Arabien": {
+      "growth": 2.0,
+      "gdp": 1240,
+      "gdpPC": 35122,
+      "currentAcc": -1.3,
+      "inflation": 1.7,
+      "unemployment": 3.0
+    },
+    "Singapur": {
+      "growth": 4.4,
+      "gdp": 547,
+      "debt": 175.6,
+      "gdpPC": 90674,
+      "currentAcc": 17.5,
+      "inflation": 2.4,
+      "unemployment": 2.8
+    },
+    "Südafrika": {
+      "growth": 0.5,
+      "gdp": 401,
+      "debt": 79.4,
+      "gdpPC": 6267,
+      "currentAcc": -0.6,
+      "inflation": 4.4,
+      "unemployment": 32.4
+    },
+    "Spanien": {
+      "growth": 3.5,
+      "gdp": 1726,
+      "debt": 107.3,
+      "gdpPC": 35327,
+      "currentAcc": 3.2,
+      "inflation": 2.8,
+      "unemployment": 10.4
+    },
+    "Schweden": {
+      "growth": 0.8,
+      "gdp": 604,
+      "gdpPC": 57117,
+      "currentAcc": 5.9,
+      "inflation": 2.8,
+      "unemployment": 8.7
+    },
+    "Schweiz": {
+      "growth": 1.3,
+      "gdp": 937,
+      "debt": 19.9,
+      "gdpPC": 103998,
+      "currentAcc": 7.7,
+      "inflation": 1.1,
+      "unemployment": 4.9
+    },
+    "Thailand": {
+      "growth": 2.5,
+      "gdp": 527,
+      "debt": 62.2,
+      "gdpPC": 7347,
+      "currentAcc": 2.2,
+      "inflation": 1.4,
+      "unemployment": 0.8
+    },
+    "Türkei": {
+      "growth": 3.3,
+      "gdp": 1359,
+      "debt": 26.6,
+      "gdpPC": 15893,
+      "currentAcc": -0.7,
+      "inflation": 58.5,
+      "unemployment": 8.5
+    },
+    "Ukraine": {
+      "growth": 2.9,
+      "gdp": 191,
+      "debt": 58.7,
+      "gdpPC": 5389,
+      "currentAcc": -7.9,
+      "inflation": 6.5,
+      "unemployment": 9.8
+    },
+    "VAE": {
+      "growth": 4.0,
+      "gdp": 552,
+      "debt": 1.8,
+      "gdpPC": 50274,
+      "currentAcc": 14.5,
+      "inflation": 1.7,
+      "unemployment": 2.2
+    },
+    "Großbritannien": {
+      "growth": 1.1,
+      "gdp": 3686,
+      "debt": 131.1,
+      "gdpPC": 53246,
+      "currentAcc": -2.2,
+      "inflation": 3.3,
+      "unemployment": 4.7
+    },
+    "USA": {
+      "growth": 2.8,
+      "gdp": 28751,
+      "debt": 118.1,
+      "gdpPC": 84534,
+      "currentAcc": -4.1,
+      "inflation": 2.9,
+      "unemployment": 4.2
+    },
+    "Vietnam": {
+      "growth": 7.1,
+      "gdp": 476,
+      "gdpPC": 4717,
+      "currentAcc": 5.9,
+      "inflation": 3.6,
+      "unemployment": 1.5
+    }
+  }
+}
